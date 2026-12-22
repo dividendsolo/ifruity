@@ -10,5 +10,8 @@
     <string name="set_as_default">Set iFruity as your home app</string>
     <string name="notification_access">Notification dots</string>
     <string name="accessibility_desc">Lets iFruity pull down the notification shade when you tap the Reminders card.</string>
-    <string name="enable_accessibility_hint">Turn on iFruity under Accessibility to open notifications</string>
+    <string name="enable_accessibility_hint">iFruity needs Accessibility access to pull down your notifications.</string>
+    <string name="enable_accessibility_body">To open your notifications from the Reminders card:\n\n1. Open Settings → Apps → iFruity and tap the three-dot menu → Allow restricted settings.\n2. Then open Settings → Accessibility → iFruity and turn it on.\n\nThen tap Reminders again.</string>
+    <string name="open_app_info">App info</string>
+    <string name="open_accessibility">Accessibility</string>
 </resources>

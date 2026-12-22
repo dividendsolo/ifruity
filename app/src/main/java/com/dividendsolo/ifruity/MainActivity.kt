@@ -106,10 +106,22 @@ class MainActivity : AppCompatActivity() {
         if (svc != null) {
             svc.openNotificationShade()
         } else {
-            Toast.makeText(this, R.string.enable_accessibility_hint, Toast.LENGTH_LONG).show()
-            try {
-                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-            } catch (_: Exception) {}
+            androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle(R.string.enable_accessibility_hint)
+                .setMessage(R.string.enable_accessibility_body)
+                .setPositiveButton(R.string.open_accessibility) { _, _ ->
+                    try {
+                        startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                    } catch (_: Exception) {}
+                }
+                .setNeutralButton(R.string.open_app_info) { _, _ ->
+                    try {
+                        startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            android.net.Uri.parse("package:$packageName")))
+                    } catch (_: Exception) {}
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
         }
     }
 
