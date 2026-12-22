@@ -5,9 +5,19 @@ import android.service.notification.StatusBarNotification
 
 class IfruityNotificationListener : NotificationListenerService() {
 
+    companion object {
+        var instance: IfruityNotificationListener? = null
+    }
+
     override fun onListenerConnected() {
         super.onListenerConnected()
+        instance = this
         refresh()
+    }
+
+    override fun onDestroy() {
+        if (instance === this) instance = null
+        super.onDestroy()
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
@@ -17,6 +27,8 @@ class IfruityNotificationListener : NotificationListenerService() {
     override fun onNotificationRemoved(sbn: StatusBarNotification?) {
         refresh()
     }
+
+    fun refreshNow() = refresh()
 
     private fun refresh() {
         try {

@@ -9,4 +9,6 @@
     <string name="choose_wallpaper">Choose wallpaper</string>
     <string name="set_as_default">Set iFruity as your home app</string>
     <string name="notification_access">Notification dots</string>
+    <string name="accessibility_desc">Lets iFruity pull down the notification shade when you tap the Reminders card.</string>
+    <string name="enable_accessibility_hint">Turn on iFruity under Accessibility to open notifications</string>
 </resources>

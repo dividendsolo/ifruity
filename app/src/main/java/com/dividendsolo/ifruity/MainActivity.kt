@@ -45,6 +45,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var wallpaperBg: ImageView
     private lateinit var gridAdapter: AppAdapter
     private var sheetOpen = false
+    private var sheetView: View? = null
+    private var dimView: View? = null
+    private var touchDownY = 0f
 
     private val clockFmt = SimpleDateFormat("h:mm a", Locale.getDefault())
 
@@ -78,8 +81,7 @@ class MainActivity : AppCompatActivity() {
         apps = AppRepository.loadApps(this)
         val iconPx = (68 * resources.displayMetrics.density).toInt()
         homeApps = HomeOrder.arrange(this, apps).take(16)
-        val dottedKeys = listOf(0, 6, 8, 11).mapNotNull { homeApps.getOrNull(it)?.key }.toSet()
-        gridAdapter = AppAdapter(homeApps, iconPx, dottedKeys, { app -> setHighlight(app.label) }, { app -> launch(app) })
+        gridAdapter = AppAdapter(homeApps, iconPx, emptySet(), { app -> setHighlight(app.label) }, { app -> launch(app) })
         gridAdapter.selectedKey = homeApps.firstOrNull()?.key
         selectedIndex = 0
         val grid = findViewById<RecyclerView>(R.id.grid)
@@ -88,9 +90,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.highlight).visibility = if (homeApps.isEmpty()) View.GONE else View.VISIBLE
         if (homeApps.isNotEmpty()) setHighlight(homeApps.first().label)
 
-        findViewById<View>(R.id.reminders).setOnClickListener {
-            showSheet(AppRepository.loadApps(this), getString(R.string.app_drawer))
-        }
+        findViewById<View>(R.id.reminders).setOnClickListener { openNotifications() }
         findViewById<View>(R.id.reminders).setOnLongClickListener {
             showSheet(emptyList(), getString(R.string.settings))
             true
@@ -99,6 +99,32 @@ class MainActivity : AppCompatActivity() {
         NotificationStore.onChange = { updateReminders() }
         updateReminders()
         updateClock()
+    }
+
+    private fun openNotifications() {
+        val svc = IfruityAccessibilityService.instance
+        if (svc != null) {
+            svc.openNotificationShade()
+        } else {
+            Toast.makeText(this, R.string.enable_accessibility_hint, Toast.LENGTH_LONG).show()
+            try {
+                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            } catch (_: Exception) {}
+        }
+    }
+
+    override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
+        when (ev.actionMasked) {
+            android.view.MotionEvent.ACTION_DOWN -> touchDownY = ev.y
+            android.view.MotionEvent.ACTION_UP -> {
+                val swipe = touchDownY - ev.y
+                if (!sheetOpen && swipe > 140 * resources.displayMetrics.density) {
+                    showSheet(AppRepository.loadApps(this), getString(R.string.app_drawer))
+                    return true
+                }
+            }
+        }
+        return super.dispatchTouchEvent(ev)
     }
 
     private fun hideStatusBar() {
@@ -142,6 +168,7 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         hideStatusBar()
+        IfruityNotificationListener.instance?.refreshNow()
         val root = findViewById<View>(R.id.root)
         root.removeCallbacks(ticker)
         root.post(ticker)
@@ -410,6 +437,8 @@ class MainActivity : AppCompatActivity() {
 
         sheetOpen = true
         val dim = View(this).apply { setBackgroundColor(Color.parseColor("#33000000")); setOnClickListener { dismissSheet() } }
+        dimView = dim
+        sheetView = v
         root.addView(dim, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         root.addView(v, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
         v.setOnClickListener { dismissSheet() }
@@ -417,7 +446,10 @@ class MainActivity : AppCompatActivity() {
 
     private fun dismissSheet() {
         val root = findViewById<FrameLayout>(R.id.root)
-        while (root.childCount > 3) root.removeViewAt(root.childCount - 1)
+        dimView?.let { root.removeView(it) }
+        sheetView?.let { root.removeView(it) }
+        dimView = null
+        sheetView = null
         sheetOpen = false
     }
 }

@@ -10,18 +10,17 @@ An open-source Android launcher that gives your phone the look of the in-game ph
   - Row 3: Snapmatic, News, Weather, ViceCityRealEstate
   - Row 4: WAiNK, Settings
 - Each slot opens the real app on your phone when it is installed (default messaging app, dialer/contacts, camera, Gallery, Settings); slots without a matching app show the game icon and open its Play Store page
-- Reminders card with the game's multicolor flower icon (currently showing a fixed "9 notifications" like the reference)
+- Reminders card with the game's multicolor flower icon; tap it to pull down the phone's notification shade (uses an Accessibility service, prompted on first tap), long-press it for Settings, swipe up on the home screen for the full app drawer
 - Clock and sun/temperature header with a thin condensed font and soft dark outline, over the teal glass-disc wallpaper
 - Dark name pill at the bottom showing the selected app, centred between the icon grid and the bottom edge
 - White selection ring and arrow-key / D-pad navigation: arrows move the highlight, Enter opens the app, Esc goes back
 - Full-screen: Android's status bar is hidden
-- Tap the Reminders card to open the app drawer (all installed apps); long-press it for Settings (wallpaper cycling, notification access)
 - Six original wallpapers (iFruit Teal, Palm Dusk, Neon Coast, Rose Bokeh, Livid Circles, Midnight Palm)
 - Asks to become your default home app on first run
 
 ## Status
 
-Preview (0.3.0). Android 8.0+ (API 26).
+Preview (0.3.2). Android 8.0+ (API 26).
 
 ## Build
 
