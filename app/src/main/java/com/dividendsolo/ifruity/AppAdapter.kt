@@ -11,7 +11,8 @@ class AppAdapter(
     private val iconSizePx: Int,
     private val dots: Set<String> = emptySet(),
     private val onSelect: (AppInfo) -> Unit,
-    private val onLaunch: (AppInfo) -> Unit
+    private val onLaunch: (AppInfo) -> Unit,
+    private val onLongPress: ((AppInfo) -> Unit)? = null
 ) : RecyclerView.Adapter<AppAdapter.VH>() {
 
     private val cache = HashMap<String, android.graphics.Bitmap>()
@@ -57,6 +58,10 @@ class AppAdapter(
             refreshRings(holder.itemView)
             onSelect(app)
             onLaunch(app)
+        }
+        holder.itemView.setOnLongClickListener {
+            onLongPress?.invoke(app)
+            true
         }
         holder.itemView.setOnFocusChangeListener { v, has ->
             if (has) {

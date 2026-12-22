@@ -79,16 +79,9 @@ class MainActivity : AppCompatActivity() {
         applyWallpaper(prefs.getInt("wallpaper", 0))
 
         apps = AppRepository.loadApps(this)
-        val iconPx = (68 * resources.displayMetrics.density).toInt()
-        homeApps = HomeOrder.arrange(this, apps).take(16)
-        gridAdapter = AppAdapter(homeApps, iconPx, emptySet(), { app -> setHighlight(app.label) }, { app -> launch(app) })
-        gridAdapter.selectedKey = homeApps.firstOrNull()?.key
-        selectedIndex = 0
         val grid = findViewById<RecyclerView>(R.id.grid)
         grid.layoutManager = GridLayoutManager(this, 4)
-        grid.adapter = gridAdapter
-        findViewById<View>(R.id.highlight).visibility = if (homeApps.isEmpty()) View.GONE else View.VISIBLE
-        if (homeApps.isNotEmpty()) setHighlight(homeApps.first().label)
+        reloadHome()
 
         findViewById<View>(R.id.reminders).setOnClickListener { openNotifications() }
         findViewById<View>(R.id.reminders).setOnLongClickListener {
@@ -99,6 +92,35 @@ class MainActivity : AppCompatActivity() {
         NotificationStore.onChange = { updateReminders() }
         updateReminders()
         updateClock()
+    }
+
+    private fun reloadHome() {
+        apps = AppRepository.loadApps(this)
+        homeApps = HomeOrder.arrange(this, apps).take(16)
+        val iconPx = (68 * resources.displayMetrics.density).toInt()
+        gridAdapter = AppAdapter(homeApps, iconPx, emptySet(),
+            { app -> setHighlight(app.label) },
+            { app -> launch(app) },
+            { app -> openPicker(app) })
+        gridAdapter.selectedKey = homeApps.getOrNull(selectedIndex)?.key ?: homeApps.firstOrNull()?.key
+        selectedIndex = selectedIndex.coerceIn(0, (homeApps.size - 1).coerceAtLeast(0))
+        findViewById<RecyclerView>(R.id.grid).adapter = gridAdapter
+        findViewById<View>(R.id.highlight).visibility = if (homeApps.isEmpty()) View.GONE else View.VISIBLE
+        if (homeApps.isNotEmpty()) setHighlight(homeApps[selectedIndex].label)
+    }
+
+    private fun openPicker(app: AppInfo) {
+        val slot = app.slotId ?: return
+        showSheet(AppRepository.loadApps(this), "Choose an app for ${app.label}",
+            picker = { chosen -> assign(slot, chosen) },
+            storeUrl = HomeOrder.storeUrlFor(slot)
+                ?: "https://play.google.com/store/search?q=apps&c=apps")
+    }
+
+    private fun assign(slotId: String, app: AppInfo) {
+        getSharedPreferences("ifruity", MODE_PRIVATE).edit()
+            .putString("assign_$slotId", "${app.packageName}|${app.activityName}").apply()
+        reloadHome()
     }
 
     private fun openNotifications() {
@@ -237,16 +259,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun launch(app: AppInfo) {
-        if (app.storeUrl != null) {
-            try {
-                startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(app.storeUrl)))
-            } catch (_: Exception) {
-                Toast.makeText(this, "Play Store unavailable", Toast.LENGTH_SHORT).show()
-            }
-            return
-        }
         if (app.activityName.isEmpty()) {
-            Toast.makeText(this, "${app.label} isn't installed", Toast.LENGTH_SHORT).show()
+            openPicker(app)
             return
         }
         val intent = Intent(Intent.ACTION_MAIN)
@@ -394,12 +408,35 @@ class MainActivity : AppCompatActivity() {
             0.65f to 0xFF4B7C83, 0.8f to 0xFF6B9499, 1f to 0xFF557F85), 0.002f)
     }
 
-    private fun showSheet(list: List<AppInfo>, title: String) {
+    private fun showSheet(
+        list: List<AppInfo>,
+        title: String,
+        picker: ((AppInfo) -> Unit)? = null,
+        storeUrl: String? = null
+    ) {
         val root = findViewById<FrameLayout>(R.id.root)
         dismissSheet()
         val v = layoutInflater.inflate(R.layout.sheet_drawer, root, false)
         v.findViewById<TextView>(R.id.sheet_title).text = title
         val sheetGrid = v.findViewById<RecyclerView>(R.id.sheet_grid)
+
+        if (picker != null && storeUrl != null) {
+            val install = TextView(this).apply {
+                text = getString(R.string.install_from_store)
+                setTextColor(Color.parseColor("#BFE8E0"))
+                textSize = 16f
+                setPadding(8, 4, 8, 20)
+                setOnClickListener {
+                    dismissSheet()
+                    try {
+                        startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(storeUrl)))
+                    } catch (_: Exception) {
+                        Toast.makeText(this@MainActivity, "Play Store unavailable", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+            (v as LinearLayout).addView(install, 2)
+        }
 
         if (title == getString(R.string.settings)) {
             sheetGrid.layoutManager = GridLayoutManager(this, 1)
@@ -446,6 +483,12 @@ class MainActivity : AppCompatActivity() {
                 override fun getItemCount() = rows.size
             }
             sheetGrid.adapter = adapter
+        } else if (picker != null) {
+            sheetGrid.layoutManager = GridLayoutManager(this, 4)
+            val iconPx = (68 * resources.displayMetrics.density).toInt()
+            sheetGrid.adapter = AppAdapter(list, iconPx, emptySet(),
+                { app -> setHighlight(app.label) },
+                { app -> dismissSheet(); picker(app) })
         } else {
             sheetGrid.layoutManager = GridLayoutManager(this, 4)
             val iconPx = (68 * resources.displayMetrics.density).toInt()

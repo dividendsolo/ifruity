@@ -13,5 +13,6 @@
     <string name="enable_accessibility_hint">iFruity needs Accessibility access to pull down your notifications.</string>
     <string name="enable_accessibility_body">To open your notifications from the Reminders card:\n\n1. Open Settings → Apps → iFruity and tap the three-dot menu → Allow restricted settings.\n2. Then open Settings → Accessibility → iFruity and turn it on.\n\nThen tap Reminders again.</string>
     <string name="open_app_info">App info</string>
+    <string name="install_from_store">Install or open the Play Store</string>
     <string name="open_accessibility">Accessibility</string>
 </resources>

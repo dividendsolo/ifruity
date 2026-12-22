@@ -72,14 +72,23 @@ object HomeOrder {
             intents = listOf(intent("android.settings.SETTINGS")))
     )
 
+    fun storeUrlFor(slotId: String): String? =
+        slots().firstOrNull { it.id == slotId }?.storeUrl
+
     fun arrange(context: Context, apps: List<AppInfo>): List<AppInfo> {
         val pm = context.packageManager
         val byPackage = apps.groupBy { it.packageName }
+        val prefs = context.getSharedPreferences("ifruity", Context.MODE_PRIVATE)
         val out = ArrayList<AppInfo>()
 
         for (slot in slots()) {
             var found: AppInfo? = null
-            if (!slot.alwaysPlaceholder) {
+            val assigned = prefs.getString("assign_" + slot.id, null)
+            if (assigned != null) {
+                found = apps.firstOrNull { "${it.packageName}|${it.activityName}" == assigned }
+                    ?: byPackage[assigned.substringBefore("|")]?.firstOrNull()
+            }
+            if (found == null && !slot.alwaysPlaceholder) {
                 for (pkg in slot.packages) {
                     val app = byPackage[pkg]?.firstOrNull()
                     if (app != null) { found = app; break }
@@ -95,11 +104,12 @@ object HomeOrder {
                 }
             }
             if (found != null) {
-                out.add(found.copy(label = slot.label, art = slot.art))
+                out.add(found.copy(label = slot.label, art = slot.art, color = slot.color,
+                    key = "slot:${slot.id}", storeUrl = null, letter = null, slotId = slot.id))
             } else {
                 val icon = if (slot.letter == null) context.getDrawable(slot.iconRes) else null
                 out.add(AppInfo(slot.label, slot.packages.firstOrNull() ?: slot.id, "", icon,
-                    "placeholder:${slot.id}", slot.color, slot.storeUrl, slot.letter, slot.art))
+                    "placeholder:${slot.id}", slot.color, slot.storeUrl, slot.letter, slot.art, slot.id))
             }
         }
         return out

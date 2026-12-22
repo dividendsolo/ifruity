@@ -19,7 +19,9 @@ data class AppInfo(
     val storeUrl: String? = null,
     val letter: String? = null,
     /** Finished round artwork that replaces the app's own icon on the home screen. */
-    val art: Int? = null
+    val art: Int? = null,
+    /** Which home-screen slot this entry represents (WhatUp, ScooterBros, ...). */
+    val slotId: String? = null
 )
 
 object AppRepository {
