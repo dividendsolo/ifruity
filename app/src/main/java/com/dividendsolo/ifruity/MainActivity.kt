@@ -74,7 +74,9 @@ class MainActivity : AppCompatActivity() {
         apps = AppRepository.loadApps(this)
         val iconPx = (78 * resources.displayMetrics.density).toInt()
         val homeApps: List<AppInfo> = HomeOrder.arrange(this, apps).take(16)
-        gridAdapter = AppAdapter(homeApps, iconPx, { app -> setHighlight(app.label) }, { app -> launch(app) })
+        val dottedKeys = listOf(0, 6, 8, 11).mapNotNull { homeApps.getOrNull(it)?.key }.toSet()
+        gridAdapter = AppAdapter(homeApps, iconPx, dottedKeys, { app -> setHighlight(app.label) }, { app -> launch(app) })
+        gridAdapter.selectedKey = homeApps.firstOrNull()?.key
         val grid = findViewById<RecyclerView>(R.id.grid)
         grid.layoutManager = GridLayoutManager(this, 4)
         grid.adapter = gridAdapter
@@ -368,7 +370,7 @@ class MainActivity : AppCompatActivity() {
         } else {
             sheetGrid.layoutManager = GridLayoutManager(this, 4)
             val iconPx = (78 * resources.displayMetrics.density).toInt()
-            sheetGrid.adapter = AppAdapter(list, iconPx, { app -> setHighlight(app.label) }, { app -> dismissSheet(); launch(app) })
+            sheetGrid.adapter = AppAdapter(list, iconPx, emptySet(), { app -> setHighlight(app.label) }, { app -> dismissSheet(); launch(app) })
         }
 
         val dim = View(this).apply { setBackgroundColor(Color.parseColor("#33000000")); setOnClickListener { dismissSheet() } }

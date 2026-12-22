@@ -33,11 +33,6 @@ object IconFactory {
         c.drawCircle(size / 2f, size / 2f, size / 2f - 1f, p)
 
         p.shader = null
-        p.style = Paint.Style.STROKE
-        p.strokeWidth = size * 0.025f
-        p.color = Color.argb(70, 255, 255, 255)
-        c.drawCircle(size / 2f, size / 2f, size / 2f - size * 0.02f, p)
-        p.style = Paint.Style.FILL
 
         val letter = label.trim().take(1).uppercase()
         p.color = Color.WHITE
@@ -77,10 +72,6 @@ object IconFactory {
             c.restore()
         }
 
-        p.style = Paint.Style.STROKE
-        p.strokeWidth = size * 0.03f
-        p.color = Color.argb(90, 255, 255, 255)
-        c.drawCircle(size / 2f, size / 2f, size / 2f - size * 0.02f, p)
         return bmp
     }
 
