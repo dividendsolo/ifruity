@@ -26,13 +26,13 @@ object HomeOrder {
     private const val PLAY = "https://play.google.com/store/apps/details?id="
 
     private fun slots(): List<Slot> = listOf(
-        Slot("messages", R.drawable.app_whatup, "Messages", 0xFF2E7BD6.toInt(), letter = "M",
+        Slot("messages", R.drawable.app_whatup, "WhatUp", 0xFF2E7BD6.toInt(), letter = "M",
             storeUrl = "https://play.google.com/store/search?q=messages&c=apps",
             intents = listOf(
                 intent(Intent.ACTION_SENDTO, Uri.parse("smsto:")),
                 intent(Intent.ACTION_SENDTO, Uri.parse("sms:")),
                 intent(Intent.ACTION_VIEW, Uri.parse("sms:")))),
-        Slot("carmode", R.drawable.app_scooter_bros, "Ride Me", 0xFF1FA6A0.toInt(), iconRes = R.drawable.ic_car,
+        Slot("carmode", R.drawable.app_scooter_bros, "Scooter Bros", 0xFF1FA6A0.toInt(), iconRes = R.drawable.ic_car,
             alwaysPlaceholder = true, storeUrl = PLAY + "com.ubercab"),
         Slot("uber", R.drawable.app_rydeme, "Uber", 0xFF1C1F2B.toInt(), letter = "U",
             storeUrl = PLAY + "com.ubercab", packages = listOf("com.ubercab")),
@@ -95,7 +95,7 @@ object HomeOrder {
                 }
             }
             if (found != null) {
-                out.add(found.copy(art = slot.art))
+                out.add(found.copy(label = slot.label, art = slot.art))
             } else {
                 val icon = if (slot.letter == null) context.getDrawable(slot.iconRes) else null
                 out.add(AppInfo(slot.label, slot.packages.firstOrNull() ?: slot.id, "", icon,
