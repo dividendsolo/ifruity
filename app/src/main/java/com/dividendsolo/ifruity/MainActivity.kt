@@ -1,6 +1,5 @@
 package com.dividendsolo.ifruity
 
-import android.app.WallpaperManager
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -8,6 +7,7 @@ import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.RadialGradient
+import android.graphics.RectF
 import android.graphics.Shader
 import android.os.Build
 import android.os.Bundle
@@ -23,7 +23,6 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import java.text.SimpleDateFormat
@@ -33,11 +32,10 @@ import java.util.Locale
 class MainActivity : AppCompatActivity() {
 
     private var apps: List<AppInfo> = emptyList()
-    private var sheet: View? = null
     private lateinit var wallpaperBg: ImageView
+    private lateinit var gridAdapter: AppAdapter
 
-    private val clockFmt = SimpleDateFormat("h:mm", Locale.getDefault())
-    private val dateFmt = SimpleDateFormat("EEE, MMM d", Locale.getDefault())
+    private val clockFmt = SimpleDateFormat("h:mm a", Locale.getDefault())
 
     private val ticker = object : Runnable {
         override fun run() {
@@ -59,22 +57,33 @@ class MainActivity : AppCompatActivity() {
         val root = findViewById<FrameLayout>(R.id.root)
         root.addView(wallpaperBg, 0)
 
+        val sbId = resources.getIdentifier("status_bar_height", "dimen", "android")
+        if (sbId > 0) {
+            val sb = resources.getDimensionPixelSize(sbId)
+            val home = findViewById<LinearLayout>(R.id.home)
+            home.setPadding(home.paddingLeft, home.paddingTop + sb, home.paddingRight, home.paddingBottom)
+        }
+
         val prefs = getSharedPreferences("ifruity", MODE_PRIVATE)
         applyWallpaper(prefs.getInt("wallpaper", 0))
 
+        apps = AppRepository.loadApps(this)
+        val iconPx = (58 * resources.displayMetrics.density).toInt()
+        gridAdapter = AppAdapter(apps, iconPx, { app -> setHighlight(app.label) }, { app -> launch(app) })
         val grid = findViewById<RecyclerView>(R.id.grid)
         grid.layoutManager = GridLayoutManager(this, 4)
-        apps = AppRepository.loadApps(this)
-        grid.adapter = AppAdapter(apps) { app, _ -> launch(app) }
+        grid.adapter = gridAdapter
+        if (apps.isNotEmpty()) setHighlight(apps.first().label)
 
-        findViewById<ImageButton>(R.id.drawer_btn).setOnClickListener { showSheet(AppRepository.loadApps(this), getString(R.string.app_drawer)) }
-        findViewById<ImageButton>(R.id.settings_btn).setOnClickListener { showSheet(emptyList(), getString(R.string.settings)) }
+        findViewById<ImageButton>(R.id.drawer_btn).setOnClickListener {
+            showSheet(AppRepository.loadApps(this), getString(R.string.app_drawer))
+        }
+        findViewById<ImageButton>(R.id.settings_btn).setOnClickListener {
+            showSheet(emptyList(), getString(R.string.settings))
+        }
 
-        val badge = findViewById<TextView>(R.id.notif_badge)
-        badge.text = apps.size.toString()
-        findViewById<TextView>(R.id.notif_count).text =
-            "${apps.size} ${getString(R.string.notifications)}"
-
+        NotificationStore.onChange = { updateReminders() }
+        updateReminders()
         updateClock()
     }
 
@@ -83,8 +92,7 @@ class MainActivity : AppCompatActivity() {
         val root = findViewById<View>(R.id.root)
         root.removeCallbacks(ticker)
         root.post(ticker)
-        val defaultHome = isDefaultLauncher()
-        if (!defaultHome) {
+        if (!isDefaultLauncher()) {
             root.postDelayed({ promptDefault() }, 800)
         }
     }
@@ -94,10 +102,29 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.root).removeCallbacks(ticker)
     }
 
+    override fun onDestroy() {
+        super.onDestroy()
+        if (NotificationStore.onChange != null) NotificationStore.onChange = null
+    }
+
+    private fun setHighlight(label: String) {
+        findViewById<TextView>(R.id.highlight).text = label
+    }
+
+    private fun updateReminders() {
+        val total = NotificationStore.total()
+        findViewById<TextView>(R.id.notif_count).text = when (total) {
+            0 -> "No new ${getString(R.string.notifications)}"
+            1 -> "1 notification"
+            else -> "$total ${getString(R.string.notifications)}"
+        }
+        gridAdapter.notifyDataSetChanged()
+    }
+
     private fun updateClock() {
         val now = Calendar.getInstance()
-        findViewById<TextView>(R.id.clock).text = clockFmt.format(now.time)
-        findViewById<TextView>(R.id.date).text = dateFmt.format(now.time)
+        val text = clockFmt.format(now.time)
+        findViewById<TextView>(R.id.clock).text = text
         findViewById<TextView>(R.id.temp).text = (62 + (now.get(Calendar.HOUR_OF_DAY) % 9)).toString() + "°"
     }
 
@@ -136,69 +163,95 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun renderWallpaper(w: Wallpaper): Bitmap {
-        val size = 720
-        val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val wpx = 720
+        val hpx = 1440
+        val bmp = Bitmap.createBitmap(wpx, hpx, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         val bg = Paint().apply {
-            shader = LinearGradient(0f, 0f, 0f, size.toFloat(), w.top, w.bottom, Shader.TileMode.CLAMP)
+            shader = LinearGradient(0f, 0f, 0f, hpx.toFloat(), w.top, w.bottom, Shader.TileMode.CLAMP)
             isAntiAlias = true
         }
-        c.drawRect(0f, 0f, size.toFloat(), size.toFloat(), bg)
+        c.drawRect(0f, 0f, wpx.toFloat(), hpx.toFloat(), bg)
 
         val p = Paint().apply { isAntiAlias = true }
         val dots = listOf(
-            Triple(0.2f, 0.2f, 0.5f), Triple(0.8f, 0.15f, 0.4f), Triple(0.5f, 0.5f, 0.6f),
-            Triple(0.15f, 0.8f, 0.45f), Triple(0.85f, 0.78f, 0.55f), Triple(0.5f, 0.95f, 0.5f)
+            Triple(0.18f, 0.16f, 0.55f), Triple(0.85f, 0.12f, 0.45f), Triple(0.55f, 0.48f, 0.7f),
+            Triple(0.12f, 0.78f, 0.5f), Triple(0.88f, 0.72f, 0.6f), Triple(0.5f, 0.98f, 0.55f)
         )
         for ((i, d) in dots.withIndex()) {
-            val col: Int = w.dots[i % w.dots.size].first
-            val cx = size * d.first
-            val cy = size * d.second
-            val r = size * d.third
-            p.shader = RadialGradient(cx, cy, r, Color.argb(150, Color.red(col), Color.green(col), Color.blue(col)),
+            val col = w.dots[i % w.dots.size]
+            val cx = wpx * d.first
+            val cy = hpx * d.second
+            val r = wpx * d.third
+            p.shader = RadialGradient(cx, cy, r,
+                Color.argb(140, Color.red(col), Color.green(col), Color.blue(col)),
                 Color.TRANSPARENT, Shader.TileMode.CLAMP)
             c.drawCircle(cx, cy, r, p)
+        }
+
+        if (w.arcs) {
+            p.shader = null
+            p.style = Paint.Style.STROKE
+            p.strokeWidth = 5f
+            p.color = Color.argb(60, 255, 255, 255)
+            val oval = RectF(-wpx * 0.7f, hpx * 0.30f, wpx * 1.7f, hpx * 1.25f)
+            c.drawArc(oval, 200f, 120f, false, p)
+            p.color = Color.argb(35, 255, 255, 255)
+            p.strokeWidth = 2f
+            val oval2 = RectF(-wpx * 0.4f, hpx * 0.42f, wpx * 1.5f, hpx * 1.3f)
+            c.drawArc(oval2, 195f, 110f, false, p)
+            p.style = Paint.Style.FILL
         }
         return bmp
     }
 
     private fun showSheet(list: List<AppInfo>, title: String) {
-        sheet?.let { findViewById<FrameLayout>(R.id.root).removeView(it) }
-        val v = layoutInflater.inflate(R.layout.sheet_drawer, findViewById(R.id.root), false)
+        val root = findViewById<FrameLayout>(R.id.root)
+        dismissSheet()
+        val v = layoutInflater.inflate(R.layout.sheet_drawer, root, false)
         v.findViewById<TextView>(R.id.sheet_title).text = title
         val sheetGrid = v.findViewById<RecyclerView>(R.id.sheet_grid)
 
         if (title == getString(R.string.settings)) {
             sheetGrid.layoutManager = GridLayoutManager(this, 1)
-            val rows = listOf(getString(R.string.wallpaper_title), getString(R.string.ringtone_title), getString(R.string.app_name))
+            val rows = listOf(
+                getString(R.string.wallpaper_title),
+                getString(R.string.notification_access),
+                getString(R.string.ringtone_title)
+            )
             val adapter = object : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
                 override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
                     val row = LinearLayout(parent.context).apply {
                         orientation = LinearLayout.HORIZONTAL
-                        setPadding(24, 28, 24, 28)
+                        setPadding(48, 56, 48, 56)
                         layoutParams = RecyclerView.LayoutParams(
                             RecyclerView.LayoutParams.MATCH_PARENT, RecyclerView.LayoutParams.WRAP_CONTENT)
-                        setBackgroundColor(Color.parseColor("#22FFFFFF"))
+                        setBackgroundColor(Color.parseColor("#1AFFFFFF"))
                     }
                     val tv = TextView(parent.context).apply {
                         setTextColor(Color.WHITE); textSize = 17f
                     }
                     row.addView(tv)
-                    return object : RecyclerView.ViewHolder(row) { val t = tv }
+                    return object : RecyclerView.ViewHolder(row) { }
                 }
                 override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
                     val tv = (holder.itemView as LinearLayout).getChildAt(0) as TextView
                     tv.text = rows[position]
                     holder.itemView.setOnClickListener {
-                        if (position == 0) {
-                            val prefs = getSharedPreferences("ifruity", MODE_PRIVATE)
-                            val next = (prefs.getInt("wallpaper", 0) + 1) % Wallpapers.all.size
-                            applyWallpaper(next)
-                            Toast.makeText(this@MainActivity, Wallpapers.all[next].name, Toast.LENGTH_SHORT).show()
-                        } else {
-                            Toast.makeText(this@MainActivity, "Coming soon", Toast.LENGTH_SHORT).show()
+                        when (position) {
+                            0 -> {
+                                val prefs = getSharedPreferences("ifruity", MODE_PRIVATE)
+                                val next = (prefs.getInt("wallpaper", 0) + 1) % Wallpapers.all.size
+                                applyWallpaper(next)
+                                Toast.makeText(this@MainActivity, Wallpapers.all[next].name, Toast.LENGTH_SHORT).show()
+                                dismissSheet()
+                            }
+                            1 -> {
+                                dismissSheet()
+                                startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                            }
+                            else -> Toast.makeText(this@MainActivity, "Coming soon", Toast.LENGTH_SHORT).show()
                         }
-                        dismissSheet()
                     }
                 }
                 override fun getItemCount() = rows.size
@@ -206,14 +259,13 @@ class MainActivity : AppCompatActivity() {
             sheetGrid.adapter = adapter
         } else {
             sheetGrid.layoutManager = GridLayoutManager(this, 4)
-            sheetGrid.adapter = AppAdapter(list) { app, _ -> dismissSheet(); launch(app) }
+            val iconPx = (58 * resources.displayMetrics.density).toInt()
+            sheetGrid.adapter = AppAdapter(list, iconPx, { app -> setHighlight(app.label) }, { app -> dismissSheet(); launch(app) })
         }
 
-        val dim = View(this).apply { setBackgroundColor(Color.parseColor("#66000000")); setOnClickListener { dismissSheet() } }
-        val lp = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-        findViewById<FrameLayout>(R.id.root).addView(dim, lp)
-        val lpS = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM)
-        findViewById<FrameLayout>(R.id.root).addView(v, lpS)
+        val dim = View(this).apply { setBackgroundColor(Color.parseColor("#33000000")); setOnClickListener { dismissSheet() } }
+        root.addView(dim, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        root.addView(v, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
         v.setOnClickListener { dismissSheet() }
     }
 

@@ -7,32 +7,39 @@ import android.content.pm.ResolveInfo
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.Drawable
+import java.util.concurrent.ConcurrentHashMap
 
 data class AppInfo(
     val label: String,
     val packageName: String,
     val activityName: String,
     val icon: Drawable,
-    val key: String
+    val key: String,
+    val color: Int
 )
 
 object AppRepository {
+    private val packages = ConcurrentHashMap<String, Boolean>()
+
     fun loadApps(context: Context): List<AppInfo> {
         val pm = context.packageManager
         val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
         val resolved: List<ResolveInfo> = pm.queryIntentActivities(intent, PackageManager.MATCH_ALL)
         val seen = HashSet<String>()
         val out = ArrayList<AppInfo>(resolved.size)
+        packages.clear()
         for (ri in resolved) {
             val pkg = ri.activityInfo.packageName
             val act = ri.activityInfo.name
             if (pkg == context.packageName) continue
             val key = "$pkg/$act"
             if (!seen.add(key)) continue
+            packages[pkg] = true
             val label = ri.loadLabel(pm).toString()
             val icon = ri.loadIcon(pm)
-            out.add(AppInfo(label, pkg, act, icon, key))
+            out.add(AppInfo(label, pkg, act, icon, key, IconFactory.colorFor(pkg)))
         }
+        NotificationStore.setKnown(out.map { it.packageName })
         return out.sortedBy { it.label.lowercase() }
     }
 
