@@ -8,6 +8,7 @@ import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.Point
 import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
@@ -33,6 +34,7 @@ import androidx.recyclerview.widget.RecyclerView
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import kotlin.math.hypot
 
 class MainActivity : AppCompatActivity() {
 
@@ -70,7 +72,7 @@ class MainActivity : AppCompatActivity() {
         applyWallpaper(prefs.getInt("wallpaper", 0))
 
         apps = AppRepository.loadApps(this)
-        val iconPx = (58 * resources.displayMetrics.density).toInt()
+        val iconPx = (78 * resources.displayMetrics.density).toInt()
         gridAdapter = AppAdapter(apps, iconPx, { app -> setHighlight(app.label) }, { app -> launch(app) })
         val grid = findViewById<RecyclerView>(R.id.grid)
         grid.layoutManager = GridLayoutManager(this, 4)
@@ -178,14 +180,17 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun renderWallpaper(w: Wallpaper): Bitmap {
+        if (w.name == "iFruit Teal") {
+            // Drawn at the screen's own size so nothing is cropped or upscaled.
+            val screen = Point().also { @Suppress("DEPRECATION") windowManager.defaultDisplay.getRealSize(it) }
+            val teal = Bitmap.createBitmap(screen.x, screen.y, Bitmap.Config.ARGB_8888)
+            renderIFruitTeal(Canvas(teal), screen.x, screen.y)
+            return teal
+        }
         val wpx = 720
         val hpx = 1440
         val bmp = Bitmap.createBitmap(wpx, hpx, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
-        if (w.name == "iFruit Teal") {
-            renderIFruitTeal(c, wpx, hpx)
-            return bmp
-        }
         val bg = Paint().apply {
             shader = LinearGradient(0f, 0f, 0f, hpx.toFloat(), w.top, w.bottom, Shader.TileMode.CLAMP)
             isAntiAlias = true
@@ -224,59 +229,82 @@ class MainActivity : AppCompatActivity() {
         return bmp
     }
 
+    /**
+     * The default iFruit look: a big teal disc on the left with a thin tapering rim, two broad
+     * lavender/blue bands curving across the top right, and a soft grey swoosh at the lower right.
+     * Edges are given as points in screen fractions, so the layout holds on any aspect ratio.
+     */
     private fun renderIFruitTeal(c: Canvas, wpx: Int, hpx: Int) {
-        val colors = intArrayOf(
-            0xFF9A9DB8.toInt(), 0xFF7C88A6.toInt(), 0xFF4E6A88.toInt(),
-            0xFF35758A.toInt(), 0xFF2A5C6B.toInt(), 0xFF1D3A43.toInt()
-        )
-        val positions = floatArrayOf(0f, 0.18f, 0.40f, 0.62f, 0.82f, 1f)
-        val bg = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            shader = LinearGradient(0f, 0f, 0f, hpx.toFloat(), colors, positions, Shader.TileMode.CLAMP)
-        }
-        c.drawRect(0f, 0f, wpx.toFloat(), hpx.toFloat(), bg)
+        val w = wpx.toFloat()
+        val h = hpx.toFloat()
 
-        fun blob(fx: Float, fy: Float, fr: Float, col: Int, alpha: Int) {
-            val p = Paint(Paint.ANTI_ALIAS_FLAG)
-            p.shader = RadialGradient(wpx * fx, hpx * fy, wpx * fr,
-                Color.argb(alpha, Color.red(col), Color.green(col), Color.blue(col)),
-                Color.TRANSPARENT, Shader.TileMode.CLAMP)
-            c.drawCircle(wpx * fx, hpx * fy, wpx * fr, p)
-        }
-        blob(0.82f, 0.04f, 0.55f, 0xFFC9BEE4.toInt(), 120)
-        blob(0.12f, 0.08f, 0.45f, 0xFF9FB2D6.toInt(), 90)
-        blob(0.08f, 0.50f, 0.50f, 0xFF4FB6C4.toInt(), 90)
-        blob(0.50f, 0.64f, 0.55f, 0xFF357E96.toInt(), 80)
-        blob(0.92f, 0.42f, 0.50f, 0xFF3A7FB0.toInt(), 90)
-        blob(0.50f, 1.02f, 0.70f, 0xFF102E38.toInt(), 170)
+        fun gradient(x0: Float, y0: Float, x1: Float, y1: Float, vararg stops: Pair<Float, Long>) =
+            LinearGradient(x0 * w, y0 * h, x1 * w, y1 * h,
+                IntArray(stops.size) { stops[it].second.toInt() },
+                FloatArray(stops.size) { stops[it].first }, Shader.TileMode.CLAMP)
 
-        fun glassDisc(cx: Float, cy: Float, r: Float, inner: Int, outer: Int, rimAlpha: Int) {
-            val fill = Paint(Paint.ANTI_ALIAS_FLAG)
-            fill.shader = RadialGradient(cx - r * 0.28f, cy - r * 0.32f, r * 1.35f, inner, outer, Shader.TileMode.CLAMP)
-            c.drawCircle(cx, cy, r, fill)
-
-            val halo = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                style = Paint.Style.STROKE
-                strokeWidth = 0.035f * wpx
-                color = Color.argb(rimAlpha / 3, 220, 255, 245)
-                maskFilter = BlurMaskFilter(0.028f * wpx, BlurMaskFilter.Blur.NORMAL)
-            }
-            c.drawCircle(cx, cy, r, halo)
-
-            val rim = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                style = Paint.Style.STROKE
-                strokeWidth = 0.014f * wpx
-                color = Color.argb(rimAlpha, 225, 255, 245)
-                maskFilter = BlurMaskFilter(0.008f * wpx, BlurMaskFilter.Blur.NORMAL)
-            }
-            c.drawCircle(cx, cy, r, rim)
+        /** Circle through three points given in screen fractions. */
+        fun circle(ax: Float, ay: Float, bx: Float, by: Float, cx: Float, cy: Float): Path {
+            val x1 = ax * w; val y1 = ay * h
+            val x2 = bx * w - x1; val y2 = by * h - y1
+            val x3 = cx * w - x1; val y3 = cy * h - y1
+            val d = 2 * (x2 * y3 - y2 * x3)
+            val s2 = x2 * x2 + y2 * y2
+            val s3 = x3 * x3 + y3 * y3
+            val ux = (y3 * s2 - y2 * s3) / d
+            val uy = (x2 * s3 - x3 * s2) / d
+            return Path().apply { addCircle(x1 + ux, y1 + uy, hypot(ux, uy), Path.Direction.CW) }
         }
 
-        glassDisc(1.15f * wpx, 2.15f * wpx, 1.15f * wpx,
-            0xFF44626C.toInt(), 0xFF243F49.toInt(), 150)
-        glassDisc(0.95f * wpx, -0.05f * hpx, 0.82f * wpx,
-            0xFFBCC5DD.toInt(), 0xFF7C92B7.toInt(), 190)
-        glassDisc(-0.15f * wpx, 0.62f * hpx, 0.63f * wpx,
-            0xFF3E9FA9.toInt(), 0xFF1D6777.toInt(), 200)
+        fun fill(path: Path, shader: Shader, blur: Float) = c.drawPath(path, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            this.shader = shader
+            maskFilter = BlurMaskFilter(blur * w, BlurMaskFilter.Blur.NORMAL)
+        })
+
+        // Backdrop: mauve at the top, falling to dark slate.
+        c.drawRect(0f, 0f, w, h, Paint().apply {
+            shader = gradient(0f, 0f, 0f, 1f,
+                0f to 0xFF5D5777, 0.22f to 0xFF4D4B70, 0.32f to 0xFF434D66,
+                0.45f to 0xFF38505C, 0.65f to 0xFF344A55, 1f to 0xFF2E3B40)
+        })
+        c.drawRect(0f, 0f, w, h, Paint().apply {
+            shader = RadialGradient(w, 0.46f * h, 0.6f * w, 0x90457078.toInt(), 0x00457078, Shader.TileMode.CLAMP)
+        })
+
+        // Top right: violet-to-blue band, with the pale blue-grey area inside it.
+        fill(circle(0.20f, 0f, 0.58f, 0.265f, 1f, 0.40f),
+            gradient(0.25f, 0f, 1f, 0.38f,
+                0f to 0xFF62619A, 0.35f to 0xFF585E8E, 0.7f to 0xFF58688F, 1f to 0xFF6A7F9A), 0.012f)
+        fill(circle(0.36f, 0f, 0.57f, 0.108f, 1f, 0.27f),
+            gradient(0.4f, 0f, 1f, 0.27f,
+                0f to 0xFF7C87A4, 0.5f to 0xFF7E8BA0, 1f to 0xFF6E829A), 0.008f)
+
+        // Lower right: grey swoosh, brightest at its upper edge, melting into the dark base.
+        fill(circle(0.50f, 0.675f, 0.72f, 0.610f, 1f, 0.54f),
+            gradient(0.45f, 0f, 1f, 0f, 0f to 0xFF495F6D, 1f to 0xFF62737E), 0.004f)
+        fill(circle(0.48f, 0.74f, 0.78f, 0.662f, 1f, 0.612f),
+            gradient(0.5f, 0.68f, 0.6f, 1f,
+                0f to 0xFF33464F, 0.4f to 0xFF36454D, 1f to 0xFF303B3F), 0.022f)
+
+        // Left disc: lavender at the top through slate blue to teal, darker towards its right side.
+        val disc = circle(0f, 0.24f, 0.50f, 0.65f, 0f, 0.985f)
+        fill(disc, gradient(0f, 0.24f, 0f, 1f,
+            0f to 0xFF635B80, 0.15f to 0xFF4C4D6B, 0.33f to 0xFF3D4D65,
+            0.52f to 0xFF305467, 0.7f to 0xFF2A5E69, 0.85f to 0xFF23585D, 1f to 0xFF215256), 0.003f)
+        c.save()
+        c.clipPath(disc)
+        c.drawRect(0f, 0f, w, h, Paint().apply {
+            shader = gradient(0.05f, 0.62f, 0.47f, 0.70f, 0f to 0x00213C44L, 1f to 0xC0213C44)
+        })
+        c.restore()
+
+        // Rim: a crescent, widest at the upper right, that fades out towards the disc's top.
+        val rim = Path(disc).apply {
+            op(circle(0f, 0.243f, 0.472f, 0.64f, 0f, 0.977f), Path.Op.DIFFERENCE)
+        }
+        fill(rim, gradient(0f, 0.32f, 0f, 1f,
+            0f to 0x00607D90L, 0.12f to 0xFF587487, 0.4f to 0xFF56808D,
+            0.65f to 0xFF4B7C83, 0.8f to 0xFF6B9499, 1f to 0xFF557F85), 0.002f)
     }
 
     private fun showSheet(list: List<AppInfo>, title: String) {
@@ -333,7 +361,7 @@ class MainActivity : AppCompatActivity() {
             sheetGrid.adapter = adapter
         } else {
             sheetGrid.layoutManager = GridLayoutManager(this, 4)
-            val iconPx = (58 * resources.displayMetrics.density).toInt()
+            val iconPx = (78 * resources.displayMetrics.density).toInt()
             sheetGrid.adapter = AppAdapter(list, iconPx, { app -> setHighlight(app.label) }, { app -> dismissSheet(); launch(app) })
         }
 
