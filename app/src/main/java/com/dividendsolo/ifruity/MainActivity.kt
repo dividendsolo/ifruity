@@ -23,6 +23,9 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import java.text.SimpleDateFormat
@@ -57,12 +60,9 @@ class MainActivity : AppCompatActivity() {
         val root = findViewById<FrameLayout>(R.id.root)
         root.addView(wallpaperBg, 0)
 
-        val sbId = resources.getIdentifier("status_bar_height", "dimen", "android")
-        if (sbId > 0) {
-            val sb = resources.getDimensionPixelSize(sbId)
-            val home = findViewById<LinearLayout>(R.id.home)
-            home.setPadding(home.paddingLeft, home.paddingTop + sb, home.paddingRight, home.paddingBottom)
-        }
+        val home = findViewById<LinearLayout>(R.id.home)
+        home.setPadding(home.paddingLeft, (14 * resources.displayMetrics.density).toInt(), home.paddingRight, home.paddingBottom)
+        hideStatusBar()
 
         val prefs = getSharedPreferences("ifruity", MODE_PRIVATE)
         applyWallpaper(prefs.getInt("wallpaper", 0))
@@ -87,8 +87,21 @@ class MainActivity : AppCompatActivity() {
         updateClock()
     }
 
+    private fun hideStatusBar() {
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        val c = WindowInsetsControllerCompat(window, window.decorView)
+        c.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        c.hide(WindowInsetsCompat.Type.statusBars())
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) hideStatusBar()
+    }
+
     override fun onResume() {
         super.onResume()
+        hideStatusBar()
         val root = findViewById<View>(R.id.root)
         root.removeCallbacks(ticker)
         root.post(ticker)
