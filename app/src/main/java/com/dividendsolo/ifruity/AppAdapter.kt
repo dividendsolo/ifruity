@@ -31,7 +31,8 @@ class AppAdapter(
     override fun onBindViewHolder(holder: VH, position: Int) {
         val app = apps[position]
         val bmp = cache.getOrPut(app.key) {
-            IconFactory.iconCircle(app.icon, app.color, iconSizePx)
+            if (app.letter != null) IconFactory.circle(app.letter, app.color, iconSizePx)
+            else IconFactory.iconCircle(app.icon, app.color, iconSizePx)
         }
         holder.icon.setImageBitmap(bmp)
         holder.dot.visibility = if (NotificationStore.count(app.packageName) > 0) View.VISIBLE else View.GONE

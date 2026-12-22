@@ -73,7 +73,7 @@ class MainActivity : AppCompatActivity() {
 
         apps = AppRepository.loadApps(this)
         val iconPx = (78 * resources.displayMetrics.density).toInt()
-        val homeApps: List<AppInfo> = emptyList()
+        val homeApps: List<AppInfo> = HomeOrder.arrange(this, apps).take(16)
         gridAdapter = AppAdapter(homeApps, iconPx, { app -> setHighlight(app.label) }, { app -> launch(app) })
         val grid = findViewById<RecyclerView>(R.id.grid)
         grid.layoutManager = GridLayoutManager(this, 4)

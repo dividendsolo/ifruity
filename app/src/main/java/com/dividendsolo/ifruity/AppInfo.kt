@@ -13,10 +13,11 @@ data class AppInfo(
     val label: String,
     val packageName: String,
     val activityName: String,
-    val icon: Drawable,
+    val icon: Drawable?,
     val key: String,
     val color: Int,
-    val storeUrl: String? = null
+    val storeUrl: String? = null,
+    val letter: String? = null
 )
 
 object AppRepository {

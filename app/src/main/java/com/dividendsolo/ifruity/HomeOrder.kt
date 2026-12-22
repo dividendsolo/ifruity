@@ -3,17 +3,18 @@ package com.dividendsolo.ifruity
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.provider.AlarmClock
 import android.provider.ContactsContract
 import android.provider.MediaStore
 
 object HomeOrder {
 
-    private data class Role(
+    private data class Slot(
         val id: String,
         val label: String,
         val color: Int,
-        val iconRes: Int,
+        val letter: String? = null,
+        val iconRes: Int = R.drawable.ic_car,
+        val alwaysPlaceholder: Boolean = false,
         val storeUrl: String? = null,
         val packages: List<String> = emptyList(),
         val intents: List<Intent> = emptyList()
@@ -21,65 +22,85 @@ object HomeOrder {
 
     private fun intent(action: String, data: Uri? = null) = Intent(action).apply { if (data != null) setData(data) }
 
-    private fun roles(): List<Role> = listOf(
-        Role("messaging", "Messages", 0xFF2FA35C.toInt(), R.drawable.ic_car,
+    private const val PLAY = "https://play.google.com/store/apps/details?id="
+
+    private fun slots(): List<Slot> = listOf(
+        Slot("messages", "Messages", 0xFF2E7BD6.toInt(), letter = "M",
+            storeUrl = "https://play.google.com/store/search?q=messages&c=apps",
             intents = listOf(
                 intent(Intent.ACTION_SENDTO, Uri.parse("smsto:")),
                 intent(Intent.ACTION_SENDTO, Uri.parse("sms:")),
                 intent(Intent.ACTION_VIEW, Uri.parse("sms:")))),
-        Role("rideshare", "Ride Me", 0xFF2FA35C.toInt(), R.drawable.ic_car,
-            storeUrl = "https://play.google.com/store/apps/details?id=com.ubercab",
-            packages = listOf("com.ubercab", "com.lyft.android")),
-        Role("phone", "Phone", 0xFFD9443C.toInt(), R.drawable.ic_car,
-            intents = listOf(intent(Intent.ACTION_DIAL))),
-        Role("contacts", "Contacts", 0xFFD9443C.toInt(), R.drawable.ic_car,
+        Slot("carmode", "Ride Me", 0xFF1FA6A0.toInt(), iconRes = R.drawable.ic_car,
+            alwaysPlaceholder = true, storeUrl = PLAY + "com.ubercab"),
+        Slot("uber", "Uber", 0xFF1C1F2B.toInt(), letter = "U",
+            storeUrl = PLAY + "com.ubercab", packages = listOf("com.ubercab")),
+        Slot("contacts", "Contacts", 0xFF2FA35C.toInt(), letter = "C",
+            storeUrl = "https://play.google.com/store/search?q=contacts&c=apps",
             intents = listOf(
                 intent(Intent.ACTION_VIEW, ContactsContract.Contacts.CONTENT_URI),
                 intent(Intent.ACTION_PICK, ContactsContract.Contacts.CONTENT_URI))),
-        Role("camera", "Camera", 0xFF2FA35C.toInt(), R.drawable.ic_car,
+        Slot("camera", "Camera", 0xFF1C1F2B.toInt(), letter = "O",
+            storeUrl = "https://play.google.com/store/search?q=camera&c=apps",
             intents = listOf(intent(MediaStore.ACTION_IMAGE_CAPTURE))),
-        Role("gallery", "Gallery", 0xFF2E7BD6.toInt(), R.drawable.ic_car,
-            intents = listOf(
-                intent(Intent.ACTION_VIEW, Uri.parse("content://media/external/images/media")),
-                intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI))),
-        Role("browser", "Browser", 0xFF2E7BD6.toInt(), R.drawable.ic_car,
-            intents = listOf(intent(Intent.ACTION_VIEW, Uri.parse("http://")))),
-        Role("clock", "Clock", 0xFF7A4FD0.toInt(), R.drawable.ic_car,
-            intents = listOf(intent(AlarmClock.ACTION_SHOW_ALARMS))),
-        Role("settings", "Settings", 0xFF2B3A55.toInt(), R.drawable.ic_car,
+        Slot("bucket", "BuckMe", 0xFFD6538A.toInt(), letter = "B"),
+        Slot("health", "Google Health", 0xFF7A4FD0.toInt(), letter = "H",
+            storeUrl = "https://play.google.com/store/search?q=google%20health&c=apps",
+            packages = listOf(
+                "com.google.android.apps.health", "com.google.android.apps.fitness",
+                "com.fitbit.FitbitMobile", "com.google.android.apps.healthdata")),
+        Slot("photos", "Google Photos", 0xFF2BAFD0.toInt(), letter = "P",
+            storeUrl = PLAY + "com.google.android.apps.photos",
+            packages = listOf("com.google.android.apps.photos")),
+        Slot("instagram", "Instagram", 0xFFD6538A.toInt(), letter = "I",
+            storeUrl = PLAY + "com.instagram.android",
+            packages = listOf("com.instagram.android")),
+        Slot("news", "Google News", 0xFFD9443C.toInt(), letter = "N",
+            storeUrl = PLAY + "com.google.android.apps.magazines",
+            packages = listOf("com.google.android.apps.magazines")),
+        Slot("weather", "Google Weather", 0xFF2BAFD0.toInt(), letter = "W",
+            storeUrl = PLAY + "com.google.android.apps.weather",
+            packages = listOf("com.google.android.apps.weather")),
+        Slot("zillow", "Zillow", 0xFF2B3A55.toInt(), letter = "Z",
+            storeUrl = PLAY + "com.zillow.android.zillowmap",
+            packages = listOf("com.zillow.android.zillowmap")),
+        Slot("waink", "WAiNK", 0xFF1FA6A0.toInt(), letter = "W"),
+        Slot("settings", "Settings", 0xFF2B3A55.toInt(), letter = "S",
+            storeUrl = "https://play.google.com/store/search?q=settings&c=apps",
+            packages = listOf("com.android.settings"),
             intents = listOf(intent("android.settings.SETTINGS")))
     )
 
     fun arrange(context: Context, apps: List<AppInfo>): List<AppInfo> {
         val pm = context.packageManager
         val byPackage = apps.groupBy { it.packageName }
-        val picked = ArrayList<AppInfo>()
-        val used = HashSet<String>()
+        val out = ArrayList<AppInfo>()
 
-        for (role in roles()) {
+        for (slot in slots()) {
             var found: AppInfo? = null
-            for (pkg in role.packages) {
-                val app = byPackage[pkg]?.firstOrNull()
-                if (app != null && used.add(app.key)) { found = app; break }
-            }
-            if (found == null) {
-                for (intent in role.intents) {
-                    val resolved = pm.resolveActivity(intent, 0) ?: continue
-                    val pkg = resolved.activityInfo?.packageName ?: continue
-                    val app = byPackage[pkg]?.firstOrNull() ?: continue
-                    if (used.add(app.key)) { found = app; break }
+            if (!slot.alwaysPlaceholder) {
+                for (pkg in slot.packages) {
+                    val app = byPackage[pkg]?.firstOrNull()
+                    if (app != null) { found = app; break }
+                }
+                if (found == null) {
+                    for (intent in slot.intents) {
+                        val resolved = pm.resolveActivity(intent, 0) ?: continue
+                        val pkg = resolved.activityInfo?.packageName ?: continue
+                        val app = byPackage[pkg]?.firstOrNull() ?: continue
+                        found = app
+                        break
+                    }
                 }
             }
             if (found != null) {
-                picked.add(found)
-            } else if (role.storeUrl != null) {
-                val icon = context.getDrawable(role.iconRes)!!
-                picked.add(AppInfo(role.label, role.packages.firstOrNull() ?: role.id, "",
-                    icon, "placeholder:${role.id}", role.color, role.storeUrl))
+                out.add(found)
+            } else {
+                val icon = if (slot.letter == null) context.getDrawable(slot.iconRes) else null
+                out.add(AppInfo(slot.label, slot.packages.firstOrNull() ?: slot.id, "", icon,
+                    "placeholder:${slot.id}", slot.color, slot.storeUrl, slot.letter))
             }
         }
-
-        val rest = apps.filter { it.key !in used }.sortedBy { it.label.lowercase() }
-        return picked + rest
+        return out
     }
 }
