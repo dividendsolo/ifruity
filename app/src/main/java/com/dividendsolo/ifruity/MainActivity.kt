@@ -16,6 +16,7 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.Gravity
+import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
@@ -39,8 +40,11 @@ import kotlin.math.hypot
 class MainActivity : AppCompatActivity() {
 
     private var apps: List<AppInfo> = emptyList()
+    private var homeApps: List<AppInfo> = emptyList()
+    private var selectedIndex: Int = 0
     private lateinit var wallpaperBg: ImageView
     private lateinit var gridAdapter: AppAdapter
+    private var sheetOpen = false
 
     private val clockFmt = SimpleDateFormat("h:mm a", Locale.getDefault())
 
@@ -73,10 +77,11 @@ class MainActivity : AppCompatActivity() {
 
         apps = AppRepository.loadApps(this)
         val iconPx = (78 * resources.displayMetrics.density).toInt()
-        val homeApps: List<AppInfo> = HomeOrder.arrange(this, apps).take(16)
+        homeApps = HomeOrder.arrange(this, apps).take(16)
         val dottedKeys = listOf(0, 6, 8, 11).mapNotNull { homeApps.getOrNull(it)?.key }.toSet()
         gridAdapter = AppAdapter(homeApps, iconPx, dottedKeys, { app -> setHighlight(app.label) }, { app -> launch(app) })
         gridAdapter.selectedKey = homeApps.firstOrNull()?.key
+        selectedIndex = 0
         val grid = findViewById<RecyclerView>(R.id.grid)
         grid.layoutManager = GridLayoutManager(this, 4)
         grid.adapter = gridAdapter
@@ -106,6 +111,32 @@ class MainActivity : AppCompatActivity() {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) hideStatusBar()
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.action == KeyEvent.ACTION_DOWN && homeApps.isNotEmpty() && sheetOpen == false) {
+            val cols = 4
+            when (event.keyCode) {
+                KeyEvent.KEYCODE_DPAD_RIGHT -> { moveSelection(selectedIndex + 1); return true }
+                KeyEvent.KEYCODE_DPAD_LEFT -> { moveSelection(selectedIndex - 1); return true }
+                KeyEvent.KEYCODE_DPAD_DOWN -> { moveSelection(selectedIndex + cols); return true }
+                KeyEvent.KEYCODE_DPAD_UP -> { moveSelection(selectedIndex - cols); return true }
+                KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> {
+                    homeApps.getOrNull(selectedIndex)?.let { launch(it) }
+                    return true
+                }
+            }
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
+    private fun moveSelection(index: Int) {
+        if (index !in homeApps.indices) return
+        selectedIndex = index
+        val app = homeApps[index]
+        gridAdapter.selectedKey = app.key
+        gridAdapter.notifyDataSetChanged()
+        setHighlight(app.label)
     }
 
     override fun onResume() {
@@ -373,6 +404,7 @@ class MainActivity : AppCompatActivity() {
             sheetGrid.adapter = AppAdapter(list, iconPx, emptySet(), { app -> setHighlight(app.label) }, { app -> dismissSheet(); launch(app) })
         }
 
+        sheetOpen = true
         val dim = View(this).apply { setBackgroundColor(Color.parseColor("#33000000")); setOnClickListener { dismissSheet() } }
         root.addView(dim, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         root.addView(v, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
@@ -382,5 +414,6 @@ class MainActivity : AppCompatActivity() {
     private fun dismissSheet() {
         val root = findViewById<FrameLayout>(R.id.root)
         while (root.childCount > 3) root.removeViewAt(root.childCount - 1)
+        sheetOpen = false
     }
 }

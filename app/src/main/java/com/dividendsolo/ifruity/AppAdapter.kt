@@ -30,6 +30,15 @@ class AppAdapter(
 
     override fun getItemCount(): Int = apps.size
 
+    private fun refreshRings(anchor: View?) {
+        val rv = anchor?.parent as? RecyclerView ?: return
+        for (i in 0 until rv.childCount) {
+            val child = rv.getChildAt(i)
+            val ring = child.findViewById<View>(R.id.ring) ?: continue
+            ring.visibility = if (child.tag == selectedKey) View.VISIBLE else View.GONE
+        }
+    }
+
     override fun onBindViewHolder(holder: VH, position: Int) {
         val app = apps[position]
         val bmp = cache.getOrPut(app.key) {
@@ -37,19 +46,20 @@ class AppAdapter(
             else IconFactory.iconCircle(app.icon, app.color, iconSizePx)
         }
         holder.icon.setImageBitmap(bmp)
+        holder.itemView.tag = app.key
         val hasDot = app.key in dots || NotificationStore.count(app.packageName) > 0
         holder.dot.visibility = if (hasDot) View.VISIBLE else View.GONE
         holder.ring.visibility = if (app.key == selectedKey) View.VISIBLE else View.GONE
         holder.itemView.setOnClickListener {
             selectedKey = app.key
-            notifyDataSetChanged()
+            refreshRings(holder.itemView)
             onSelect(app)
             onLaunch(app)
         }
-        holder.itemView.setOnFocusChangeListener { _, has ->
+        holder.itemView.setOnFocusChangeListener { v, has ->
             if (has) {
                 selectedKey = app.key
-                notifyDataSetChanged()
+                refreshRings(v)
                 onSelect(app)
             }
         }
