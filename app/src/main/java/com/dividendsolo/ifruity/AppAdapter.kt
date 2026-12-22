@@ -42,7 +42,9 @@ class AppAdapter(
     override fun onBindViewHolder(holder: VH, position: Int) {
         val app = apps[position]
         val bmp = cache.getOrPut(app.key) {
-            if (app.letter != null) IconFactory.circle(app.letter, app.color, iconSizePx)
+            val art = app.art?.let { holder.itemView.context.getDrawable(it) }
+            if (art != null) AppRepository.toBitmap(art, iconSizePx)
+            else if (app.letter != null) IconFactory.circle(app.letter, app.color, iconSizePx)
             else IconFactory.iconCircle(app.icon, app.color, iconSizePx)
         }
         holder.icon.setImageBitmap(bmp)

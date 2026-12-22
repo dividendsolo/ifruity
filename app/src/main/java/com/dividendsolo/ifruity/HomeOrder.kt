@@ -10,6 +10,7 @@ object HomeOrder {
 
     private data class Slot(
         val id: String,
+        val art: Int,
         val label: String,
         val color: Int,
         val letter: String? = null,
@@ -25,47 +26,47 @@ object HomeOrder {
     private const val PLAY = "https://play.google.com/store/apps/details?id="
 
     private fun slots(): List<Slot> = listOf(
-        Slot("messages", "Messages", 0xFF2E7BD6.toInt(), letter = "M",
+        Slot("messages", R.drawable.app_whatup, "Messages", 0xFF2E7BD6.toInt(), letter = "M",
             storeUrl = "https://play.google.com/store/search?q=messages&c=apps",
             intents = listOf(
                 intent(Intent.ACTION_SENDTO, Uri.parse("smsto:")),
                 intent(Intent.ACTION_SENDTO, Uri.parse("sms:")),
                 intent(Intent.ACTION_VIEW, Uri.parse("sms:")))),
-        Slot("carmode", "Ride Me", 0xFF1FA6A0.toInt(), iconRes = R.drawable.ic_car,
+        Slot("carmode", R.drawable.app_scooter_bros, "Ride Me", 0xFF1FA6A0.toInt(), iconRes = R.drawable.ic_car,
             alwaysPlaceholder = true, storeUrl = PLAY + "com.ubercab"),
-        Slot("uber", "Uber", 0xFF1C1F2B.toInt(), letter = "U",
+        Slot("uber", R.drawable.app_rydeme, "Uber", 0xFF1C1F2B.toInt(), letter = "U",
             storeUrl = PLAY + "com.ubercab", packages = listOf("com.ubercab")),
-        Slot("contacts", "Contacts", 0xFF2FA35C.toInt(), letter = "C",
+        Slot("contacts", R.drawable.app_phone, "Contacts", 0xFF2FA35C.toInt(), letter = "C",
             storeUrl = "https://play.google.com/store/search?q=contacts&c=apps",
             intents = listOf(
                 intent(Intent.ACTION_VIEW, ContactsContract.Contacts.CONTENT_URI),
                 intent(Intent.ACTION_PICK, ContactsContract.Contacts.CONTENT_URI))),
-        Slot("camera", "Camera", 0xFF1C1F2B.toInt(), letter = "O",
+        Slot("camera", R.drawable.app_camera, "Camera", 0xFF1C1F2B.toInt(), letter = "O",
             storeUrl = "https://play.google.com/store/search?q=camera&c=apps",
             intents = listOf(intent(MediaStore.ACTION_IMAGE_CAPTURE))),
-        Slot("bucket", "BuckMe", 0xFFD6538A.toInt(), letter = "B"),
-        Slot("health", "Google Health", 0xFF7A4FD0.toInt(), letter = "H",
+        Slot("bucket", R.drawable.app_buckme, "BuckMe", 0xFFD6538A.toInt(), letter = "B"),
+        Slot("health", R.drawable.app_fitness, "Google Health", 0xFF7A4FD0.toInt(), letter = "H",
             storeUrl = "https://play.google.com/store/search?q=google%20health&c=apps",
             packages = listOf(
                 "com.google.android.apps.health", "com.google.android.apps.fitness",
                 "com.fitbit.FitbitMobile", "com.google.android.apps.healthdata")),
-        Slot("photos", "Google Photos", 0xFF2BAFD0.toInt(), letter = "P",
+        Slot("photos", R.drawable.app_gallery, "Google Photos", 0xFF2BAFD0.toInt(), letter = "P",
             storeUrl = PLAY + "com.google.android.apps.photos",
             packages = listOf("com.google.android.apps.photos")),
-        Slot("instagram", "Instagram", 0xFFD6538A.toInt(), letter = "I",
+        Slot("instagram", R.drawable.app_snapmatic, "Instagram", 0xFFD6538A.toInt(), letter = "I",
             storeUrl = PLAY + "com.instagram.android",
             packages = listOf("com.instagram.android")),
-        Slot("news", "Google News", 0xFFD9443C.toInt(), letter = "N",
+        Slot("news", R.drawable.app_news, "Google News", 0xFFD9443C.toInt(), letter = "N",
             storeUrl = PLAY + "com.google.android.apps.magazines",
             packages = listOf("com.google.android.apps.magazines")),
-        Slot("weather", "Google Weather", 0xFF2BAFD0.toInt(), letter = "W",
+        Slot("weather", R.drawable.app_weather, "Google Weather", 0xFF2BAFD0.toInt(), letter = "W",
             storeUrl = PLAY + "com.google.android.apps.weather",
             packages = listOf("com.google.android.apps.weather")),
-        Slot("zillow", "Zillow", 0xFF2B3A55.toInt(), letter = "Z",
+        Slot("zillow", R.drawable.app_vice_city_real_estate, "Zillow", 0xFF2B3A55.toInt(), letter = "Z",
             storeUrl = PLAY + "com.zillow.android.zillowmap",
             packages = listOf("com.zillow.android.zillowmap")),
-        Slot("waink", "WAiNK", 0xFF1FA6A0.toInt(), letter = "W"),
-        Slot("settings", "Settings", 0xFF2B3A55.toInt(), letter = "S",
+        Slot("waink", R.drawable.app_waink, "WAiNK", 0xFF1FA6A0.toInt(), letter = "W"),
+        Slot("settings", R.drawable.app_settings, "Settings", 0xFF2B3A55.toInt(), letter = "S",
             storeUrl = "https://play.google.com/store/search?q=settings&c=apps",
             packages = listOf("com.android.settings"),
             intents = listOf(intent("android.settings.SETTINGS")))
@@ -94,11 +95,11 @@ object HomeOrder {
                 }
             }
             if (found != null) {
-                out.add(found)
+                out.add(found.copy(art = slot.art))
             } else {
                 val icon = if (slot.letter == null) context.getDrawable(slot.iconRes) else null
                 out.add(AppInfo(slot.label, slot.packages.firstOrNull() ?: slot.id, "", icon,
-                    "placeholder:${slot.id}", slot.color, slot.storeUrl, slot.letter))
+                    "placeholder:${slot.id}", slot.color, slot.storeUrl, slot.letter, slot.art))
             }
         }
         return out

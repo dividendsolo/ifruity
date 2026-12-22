@@ -17,7 +17,9 @@ data class AppInfo(
     val key: String,
     val color: Int,
     val storeUrl: String? = null,
-    val letter: String? = null
+    val letter: String? = null,
+    /** Finished round artwork that replaces the app's own icon on the home screen. */
+    val art: Int? = null
 )
 
 object AppRepository {
