@@ -226,8 +226,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun renderIFruitTeal(c: Canvas, wpx: Int, hpx: Int) {
         val colors = intArrayOf(
-            0xFF8B8FB8.toInt(), 0xFF5A7E9C.toInt(), 0xFF2E8E95.toInt(),
-            0xFF2A7387.toInt(), 0xFF1E4E5A.toInt(), 0xFF15323C.toInt()
+            0xFF9A9DB8.toInt(), 0xFF7C88A6.toInt(), 0xFF4E6A88.toInt(),
+            0xFF35758A.toInt(), 0xFF2A5C6B.toInt(), 0xFF1D3A43.toInt()
         )
         val positions = floatArrayOf(0f, 0.18f, 0.40f, 0.62f, 0.82f, 1f)
         val bg = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -242,12 +242,12 @@ class MainActivity : AppCompatActivity() {
                 Color.TRANSPARENT, Shader.TileMode.CLAMP)
             c.drawCircle(wpx * fx, hpx * fy, wpx * fr, p)
         }
-        blob(0.82f, 0.06f, 0.55f, 0xFFC9B8E8.toInt(), 130)
-        blob(0.12f, 0.10f, 0.45f, 0xFF8FB6E0.toInt(), 90)
-        blob(0.08f, 0.52f, 0.50f, 0xFF4FD6C8.toInt(), 110)
-        blob(0.50f, 0.66f, 0.55f, 0xFF39B8A0.toInt(), 80)
-        blob(0.92f, 0.44f, 0.50f, 0xFF2F7FB8.toInt(), 90)
-        blob(0.50f, 1.02f, 0.70f, 0xFF0E2C36.toInt(), 170)
+        blob(0.82f, 0.04f, 0.55f, 0xFFC9BEE4.toInt(), 120)
+        blob(0.12f, 0.08f, 0.45f, 0xFF9FB2D6.toInt(), 90)
+        blob(0.08f, 0.50f, 0.50f, 0xFF4FB6C4.toInt(), 90)
+        blob(0.50f, 0.64f, 0.55f, 0xFF357E96.toInt(), 80)
+        blob(0.92f, 0.42f, 0.50f, 0xFF3A7FB0.toInt(), 90)
+        blob(0.50f, 1.02f, 0.70f, 0xFF102E38.toInt(), 170)
 
         fun glassDisc(cx: Float, cy: Float, r: Float, inner: Int, outer: Int, rimAlpha: Int) {
             val fill = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -272,11 +272,11 @@ class MainActivity : AppCompatActivity() {
         }
 
         glassDisc(1.15f * wpx, 2.15f * wpx, 1.15f * wpx,
-            0xFF9CCBBE.toInt(), 0xFF4E8E80.toInt(), 110)
+            0xFF44626C.toInt(), 0xFF243F49.toInt(), 150)
         glassDisc(0.95f * wpx, -0.05f * hpx, 0.82f * wpx,
-            0xFFA9ECDD.toInt(), 0xFF3FB39B.toInt(), 190)
+            0xFFBCC5DD.toInt(), 0xFF7C92B7.toInt(), 190)
         glassDisc(-0.15f * wpx, 0.62f * hpx, 0.63f * wpx,
-            0xFF24D0A3.toInt(), 0xFF0C8B6C.toInt(), 210)
+            0xFF3E9FA9.toInt(), 0xFF1D6777.toInt(), 200)
     }
 
     private fun showSheet(list: List<AppInfo>, title: String) {
