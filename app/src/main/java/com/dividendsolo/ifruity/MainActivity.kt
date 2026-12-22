@@ -249,52 +249,34 @@ class MainActivity : AppCompatActivity() {
         blob(0.92f, 0.44f, 0.50f, 0xFF2F7FB8.toInt(), 90)
         blob(0.50f, 1.02f, 0.70f, 0xFF0E2C36.toInt(), 170)
 
-        val soft = { alpha: Int, width: Float, blur: Float ->
-            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        fun glassDisc(cx: Float, cy: Float, r: Float, inner: Int, outer: Int, rimAlpha: Int) {
+            val fill = Paint(Paint.ANTI_ALIAS_FLAG)
+            fill.shader = RadialGradient(cx - r * 0.28f, cy - r * 0.32f, r * 1.35f, inner, outer, Shader.TileMode.CLAMP)
+            c.drawCircle(cx, cy, r, fill)
+
+            val halo = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 style = Paint.Style.STROKE
-                strokeWidth = width * wpx
-                color = Color.argb(alpha, 250, 255, 255)
-                maskFilter = BlurMaskFilter(blur * wpx, BlurMaskFilter.Blur.NORMAL)
-                strokeCap = Paint.Cap.ROUND
+                strokeWidth = 0.035f * wpx
+                color = Color.argb(rimAlpha / 3, 220, 255, 245)
+                maskFilter = BlurMaskFilter(0.028f * wpx, BlurMaskFilter.Blur.NORMAL)
             }
+            c.drawCircle(cx, cy, r, halo)
+
+            val rim = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE
+                strokeWidth = 0.014f * wpx
+                color = Color.argb(rimAlpha, 225, 255, 245)
+                maskFilter = BlurMaskFilter(0.008f * wpx, BlurMaskFilter.Blur.NORMAL)
+            }
+            c.drawCircle(cx, cy, r, rim)
         }
 
-        val sky1 = Path().apply {
-            moveTo(-0.15f * wpx, 0.20f * hpx)
-            cubicTo(0.20f * wpx, 0.10f * hpx, 0.55f * wpx, 0.06f * hpx, 0.95f * wpx, -0.04f * hpx)
-        }
-        c.drawPath(sky1, soft(65, 0.14f, 0.07f))
-
-        val sky2 = Path().apply {
-            moveTo(0.05f * wpx, 0.26f * hpx)
-            cubicTo(0.35f * wpx, 0.18f * hpx, 0.70f * wpx, 0.12f * hpx, 1.05f * wpx, 0.02f * hpx)
-        }
-        c.drawPath(sky2, soft(50, 0.07f, 0.05f))
-
-        val shore = Path().apply {
-            moveTo(0.30f * wpx, 0.93f * hpx)
-            cubicTo(0.50f * wpx, 0.80f * hpx, 0.72f * wpx, 0.68f * hpx, 1.08f * wpx, 0.56f * hpx)
-        }
-        c.drawPath(shore, soft(95, 0.11f, 0.06f))
-        c.drawPath(shore, soft(120, 0.035f, 0.02f))
-
-        val shore2 = Path().apply {
-            moveTo(0.42f * wpx, 1.02f * hpx)
-            cubicTo(0.62f * wpx, 0.90f * hpx, 0.85f * wpx, 0.80f * hpx, 1.10f * wpx, 0.70f * hpx)
-        }
-        c.drawPath(shore2, soft(60, 0.09f, 0.055f))
-
-        val arcP = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE
-            strokeWidth = 0.010f * wpx
-            color = Color.argb(210, 250, 255, 255)
-            maskFilter = BlurMaskFilter(0.004f * wpx, BlurMaskFilter.Blur.NORMAL)
-            strokeCap = Paint.Cap.ROUND
-        }
-        val cx = -2.0f * wpx
-        val cy = 0.296f * hpx
-        val r = 2.55f * wpx
-        c.drawArc(RectF(cx - r, cy - r, cx + r, cy + r), 0f, 38f, false, arcP)
+        glassDisc(1.15f * wpx, 2.15f * wpx, 1.15f * wpx,
+            0xFF9CCBBE.toInt(), 0xFF4E8E80.toInt(), 110)
+        glassDisc(0.95f * wpx, -0.05f * hpx, 0.82f * wpx,
+            0xFFA9ECDD.toInt(), 0xFF3FB39B.toInt(), 190)
+        glassDisc(-0.15f * wpx, 0.62f * hpx, 0.63f * wpx,
+            0xFF24D0A3.toInt(), 0xFF0C8B6C.toInt(), 210)
     }
 
     private fun showSheet(list: List<AppInfo>, title: String) {
