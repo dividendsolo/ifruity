@@ -91,7 +91,7 @@
                     android:layout_height="wrap_content"
                     android:text="@string/reminders"
                     android:textColor="@color/text_primary"
-                    android:textSize="22sp"
+                    android:textSize="27sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
