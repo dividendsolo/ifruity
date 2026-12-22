@@ -9,7 +9,7 @@ An open-source Android launcher that gives your phone the look of the in-game ph
   - Row 2: Camera, BuckMe, Fitness, Gallery
   - Row 3: Snapmatic, News, Weather, ViceCityRealEstate
   - Row 4: WAiNK, Settings
-- Each slot opens the real app on your phone when it is installed (default messaging app, dialer/contacts, camera, Gallery, Settings)
+- Each slot opens the real app on your phone when it is installed (default messaging app, dialer/contacts, camera, Gallery, Settings; ScooterBros opens Google Maps)
 - Tap an icon whose app isn't installed (or long-press any icon) to choose which installed app it opens — the picker lists all your apps and has a link to install something from the Play Store; the choice is remembered
 - Reminders card with the game's multicolor flower icon and the live notification count; tap it to pull down the phone's notification shade (uses an Accessibility service; a dialog explains how to grant it on first tap), long-press it for Settings, swipe up on the home screen for the full app drawer
 - Clock and sun/temperature header with a thin condensed font and soft dark outline, over the teal glass-disc wallpaper
@@ -22,7 +22,7 @@ An open-source Android launcher that gives your phone the look of the in-game ph
 
 ## Status
 
-Preview (0.5.1). Android 8.0+ (API 26).
+Preview (0.5.2). Android 8.0+ (API 26).
 
 ## Build
 

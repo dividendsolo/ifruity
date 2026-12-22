@@ -15,7 +15,6 @@ object HomeOrder {
         val color: Int,
         val letter: String? = null,
         val iconRes: Int = R.drawable.ic_car,
-        val alwaysPlaceholder: Boolean = false,
         val storeUrl: String? = null,
         val packages: List<String> = emptyList(),
         val intents: List<Intent> = emptyList()
@@ -33,7 +32,8 @@ object HomeOrder {
                 intent(Intent.ACTION_SENDTO, Uri.parse("sms:")),
                 intent(Intent.ACTION_VIEW, Uri.parse("sms:")))),
         Slot("carmode", R.drawable.app_scooter_bros, "ScooterBros", 0xFF1FA6A0.toInt(), iconRes = R.drawable.ic_car,
-            alwaysPlaceholder = true),
+            storeUrl = PLAY + "com.google.android.apps.maps",
+            packages = listOf("com.google.android.apps.maps")),
         Slot("uber", R.drawable.app_rydeme, "RydeMe", 0xFF1C1F2B.toInt(), letter = "U",
             storeUrl = PLAY + "com.ubercab", packages = listOf("com.ubercab")),
         Slot("contacts", R.drawable.app_phone, "Contacts", 0xFF2FA35C.toInt(), letter = "C",
@@ -88,7 +88,7 @@ object HomeOrder {
                 found = apps.firstOrNull { "${it.packageName}|${it.activityName}" == assigned }
                     ?: byPackage[assigned.substringBefore("|")]?.firstOrNull()
             }
-            if (found == null && !slot.alwaysPlaceholder) {
+            if (found == null) {
                 for (pkg in slot.packages) {
                     val app = byPackage[pkg]?.firstOrNull()
                     if (app != null) { found = app; break }
