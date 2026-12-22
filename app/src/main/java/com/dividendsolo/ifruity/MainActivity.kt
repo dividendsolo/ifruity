@@ -73,17 +73,19 @@ class MainActivity : AppCompatActivity() {
 
         apps = AppRepository.loadApps(this)
         val iconPx = (78 * resources.displayMetrics.density).toInt()
-        gridAdapter = AppAdapter(apps, iconPx, { app -> setHighlight(app.label) }, { app -> launch(app) })
+        val homeApps = apps.take(16)
+        gridAdapter = AppAdapter(homeApps, iconPx, { app -> setHighlight(app.label) }, { app -> launch(app) })
         val grid = findViewById<RecyclerView>(R.id.grid)
         grid.layoutManager = GridLayoutManager(this, 4)
         grid.adapter = gridAdapter
-        if (apps.isNotEmpty()) setHighlight(apps.first().label)
+        if (homeApps.isNotEmpty()) setHighlight(homeApps.first().label)
 
-        findViewById<ImageButton>(R.id.drawer_btn).setOnClickListener {
+        findViewById<View>(R.id.reminders).setOnClickListener {
             showSheet(AppRepository.loadApps(this), getString(R.string.app_drawer))
         }
-        findViewById<ImageButton>(R.id.settings_btn).setOnClickListener {
+        findViewById<View>(R.id.reminders).setOnLongClickListener {
             showSheet(emptyList(), getString(R.string.settings))
+            true
         }
 
         NotificationStore.onChange = { updateReminders() }
