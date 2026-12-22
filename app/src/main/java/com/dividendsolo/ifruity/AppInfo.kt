@@ -15,7 +15,8 @@ data class AppInfo(
     val activityName: String,
     val icon: Drawable,
     val key: String,
-    val color: Int
+    val color: Int,
+    val storeUrl: String? = null
 )
 
 object AppRepository {

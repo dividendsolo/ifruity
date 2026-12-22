@@ -164,6 +164,14 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun launch(app: AppInfo) {
+        if (app.storeUrl != null) {
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(app.storeUrl)))
+            } catch (_: Exception) {
+                Toast.makeText(this, "Play Store unavailable", Toast.LENGTH_SHORT).show()
+            }
+            return
+        }
         val intent = Intent(Intent.ACTION_MAIN)
             .addCategory(Intent.CATEGORY_LAUNCHER)
             .setClassName(app.packageName, app.activityName)
