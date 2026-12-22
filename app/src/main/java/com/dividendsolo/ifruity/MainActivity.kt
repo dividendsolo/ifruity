@@ -76,7 +76,7 @@ class MainActivity : AppCompatActivity() {
         applyWallpaper(prefs.getInt("wallpaper", 0))
 
         apps = AppRepository.loadApps(this)
-        val iconPx = (78 * resources.displayMetrics.density).toInt()
+        val iconPx = (68 * resources.displayMetrics.density).toInt()
         homeApps = HomeOrder.arrange(this, apps).take(16)
         val dottedKeys = listOf(0, 6, 8, 11).mapNotNull { homeApps.getOrNull(it)?.key }.toSet()
         gridAdapter = AppAdapter(homeApps, iconPx, dottedKeys, { app -> setHighlight(app.label) }, { app -> launch(app) })
@@ -400,7 +400,7 @@ class MainActivity : AppCompatActivity() {
             sheetGrid.adapter = adapter
         } else {
             sheetGrid.layoutManager = GridLayoutManager(this, 4)
-            val iconPx = (78 * resources.displayMetrics.density).toInt()
+            val iconPx = (68 * resources.displayMetrics.density).toInt()
             sheetGrid.adapter = AppAdapter(list, iconPx, emptySet(), { app -> setHighlight(app.label) }, { app -> dismissSheet(); launch(app) })
         }
 
