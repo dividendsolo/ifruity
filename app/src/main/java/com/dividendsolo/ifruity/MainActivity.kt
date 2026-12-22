@@ -192,7 +192,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateReminders() {
-        findViewById<TextView>(R.id.notif_count).text = "9 ${getString(R.string.notifications)}"
+        val total = NotificationStore.total()
+        findViewById<TextView>(R.id.notif_count).text = when (total) {
+            0 -> "No ${getString(R.string.notifications)}"
+            1 -> "1 notification"
+            else -> "$total ${getString(R.string.notifications)}"
+        }
         gridAdapter.notifyDataSetChanged()
     }
 
