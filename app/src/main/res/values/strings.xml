@@ -14,5 +14,9 @@
     <string name="enable_accessibility_body">To open your notifications from the Reminders card:\n\n1. Open Settings → Apps → iFruity and tap the three-dot menu → Allow restricted settings.\n2. Then open Settings → Accessibility → iFruity and turn it on.\n\nThen tap Reminders again.</string>
     <string name="open_app_info">App info</string>
     <string name="install_from_store">Install or open the Play Store</string>
+    <string name="notification_access_hint">Turn on notification access for iFruity</string>
+    <string name="notification_access_body">To show the dots on icons and the count on the Reminders card, iFruity needs to see your notifications.\n\nTurn on iFruity under Settings → Notifications → Device &amp; app notifications (or Settings → Apps → Special app access → Notification access).</string>
+    <string name="open_settings">Open settings</string>
+    <string name="not_now">Not now</string>
     <string name="open_accessibility">Accessibility</string>
 </resources>

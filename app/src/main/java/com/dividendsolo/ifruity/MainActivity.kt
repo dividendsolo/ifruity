@@ -1,6 +1,8 @@
 package com.dividendsolo.ifruity
 
+import android.content.ComponentName
 import android.content.Intent
+import android.service.notification.NotificationListenerService
 import android.graphics.Bitmap
 import android.graphics.BlurMaskFilter
 import android.graphics.Canvas
@@ -123,9 +125,27 @@ class MainActivity : AppCompatActivity() {
         reloadHome()
     }
 
+    private fun isNotificationAccessGranted(): Boolean {
+        val enabled = Settings.Secure.getString(contentResolver, "enabled_notification_listeners") ?: ""
+        return enabled.contains(packageName)
+    }
+
     private fun openNotifications() {
         val svc = IfruityAccessibilityService.instance
         if (svc != null) {
+            if (!isNotificationAccessGranted()) {
+                androidx.appcompat.app.AlertDialog.Builder(this)
+                    .setTitle(R.string.notification_access_hint)
+                    .setMessage(R.string.notification_access_body)
+                    .setPositiveButton(R.string.open_settings) { _, _ ->
+                        try {
+                            startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                        } catch (_: Exception) {}
+                    }
+                    .setNegativeButton(R.string.not_now) { _, _ -> svc.openNotificationShade() }
+                    .show()
+                return
+            }
             svc.openNotificationShade()
         } else {
             androidx.appcompat.app.AlertDialog.Builder(this)
@@ -202,7 +222,15 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         hideStatusBar()
-        IfruityNotificationListener.instance?.refreshNow()
+        val listener = IfruityNotificationListener.instance
+        if (listener != null) {
+            listener.refreshNow()
+        } else if (isNotificationAccessGranted()) {
+            try {
+                NotificationListenerService.requestRebind(
+                    ComponentName(this, IfruityNotificationListener::class.java))
+            } catch (_: Exception) {}
+        }
         val root = findViewById<View>(R.id.root)
         root.removeCallbacks(ticker)
         root.post(ticker)

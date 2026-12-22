@@ -21,7 +21,7 @@ An open-source Android launcher that gives your phone the look of the in-game ph
 
 ## Status
 
-Preview (0.4.0). Android 8.0+ (API 26).
+Preview (0.4.1). Android 8.0+ (API 26).
 
 ## Build
 
