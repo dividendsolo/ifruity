@@ -249,39 +249,52 @@ class MainActivity : AppCompatActivity() {
         blob(0.92f, 0.44f, 0.50f, 0xFF2F7FB8.toInt(), 90)
         blob(0.50f, 1.02f, 0.70f, 0xFF0E2C36.toInt(), 170)
 
-        val ribbon = Path().apply {
-            moveTo(-0.05f * wpx, 0.93f * hpx)
-            cubicTo(0.30f * wpx, 0.90f * hpx, 0.55f * wpx, 0.74f * hpx, 1.05f * wpx, 0.59f * hpx)
+        val soft = { alpha: Int, width: Float, blur: Float ->
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE
+                strokeWidth = width * wpx
+                color = Color.argb(alpha, 250, 255, 255)
+                maskFilter = BlurMaskFilter(blur * wpx, BlurMaskFilter.Blur.NORMAL)
+                strokeCap = Paint.Cap.ROUND
+            }
         }
-        val halo = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE
-            strokeWidth = 0.07f * wpx
-            color = Color.argb(85, 255, 255, 255)
-            maskFilter = BlurMaskFilter(0.035f * wpx, BlurMaskFilter.Blur.NORMAL)
-            strokeCap = Paint.Cap.ROUND
-        }
-        c.drawPath(ribbon, halo)
-        val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE
-            strokeWidth = 0.022f * wpx
-            color = Color.argb(235, 252, 255, 255)
-            maskFilter = BlurMaskFilter(0.009f * wpx, BlurMaskFilter.Blur.NORMAL)
-            strokeCap = Paint.Cap.ROUND
-        }
-        c.drawPath(ribbon, line)
 
-        val inner = Path().apply {
-            moveTo(-0.05f * wpx, 0.84f * hpx)
-            cubicTo(0.30f * wpx, 0.82f * hpx, 0.60f * wpx, 0.66f * hpx, 1.05f * wpx, 0.50f * hpx)
+        val sky1 = Path().apply {
+            moveTo(-0.15f * wpx, 0.20f * hpx)
+            cubicTo(0.20f * wpx, 0.10f * hpx, 0.55f * wpx, 0.06f * hpx, 0.95f * wpx, -0.04f * hpx)
         }
-        val line2 = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        c.drawPath(sky1, soft(65, 0.14f, 0.07f))
+
+        val sky2 = Path().apply {
+            moveTo(0.05f * wpx, 0.26f * hpx)
+            cubicTo(0.35f * wpx, 0.18f * hpx, 0.70f * wpx, 0.12f * hpx, 1.05f * wpx, 0.02f * hpx)
+        }
+        c.drawPath(sky2, soft(50, 0.07f, 0.05f))
+
+        val shore = Path().apply {
+            moveTo(0.30f * wpx, 0.93f * hpx)
+            cubicTo(0.50f * wpx, 0.80f * hpx, 0.72f * wpx, 0.68f * hpx, 1.08f * wpx, 0.56f * hpx)
+        }
+        c.drawPath(shore, soft(95, 0.11f, 0.06f))
+        c.drawPath(shore, soft(120, 0.035f, 0.02f))
+
+        val shore2 = Path().apply {
+            moveTo(0.42f * wpx, 1.02f * hpx)
+            cubicTo(0.62f * wpx, 0.90f * hpx, 0.85f * wpx, 0.80f * hpx, 1.10f * wpx, 0.70f * hpx)
+        }
+        c.drawPath(shore2, soft(60, 0.09f, 0.055f))
+
+        val arcP = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
-            strokeWidth = 0.012f * wpx
-            color = Color.argb(90, 255, 255, 255)
-            maskFilter = BlurMaskFilter(0.012f * wpx, BlurMaskFilter.Blur.NORMAL)
+            strokeWidth = 0.010f * wpx
+            color = Color.argb(210, 250, 255, 255)
+            maskFilter = BlurMaskFilter(0.004f * wpx, BlurMaskFilter.Blur.NORMAL)
             strokeCap = Paint.Cap.ROUND
         }
-        c.drawPath(inner, line2)
+        val cx = -2.0f * wpx
+        val cy = 0.296f * hpx
+        val r = 2.55f * wpx
+        c.drawArc(RectF(cx - r, cy - r, cx + r, cy + r), 0f, 38f, false, arcP)
     }
 
     private fun showSheet(list: List<AppInfo>, title: String) {
