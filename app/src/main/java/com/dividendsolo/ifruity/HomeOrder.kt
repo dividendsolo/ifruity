@@ -33,7 +33,7 @@ object HomeOrder {
                 intent(Intent.ACTION_SENDTO, Uri.parse("sms:")),
                 intent(Intent.ACTION_VIEW, Uri.parse("sms:")))),
         Slot("carmode", R.drawable.app_scooter_bros, "ScooterBros", 0xFF1FA6A0.toInt(), iconRes = R.drawable.ic_car,
-            alwaysPlaceholder = true, storeUrl = PLAY + "com.ubercab"),
+            alwaysPlaceholder = true),
         Slot("uber", R.drawable.app_rydeme, "RydeMe", 0xFF1C1F2B.toInt(), letter = "U",
             storeUrl = PLAY + "com.ubercab", packages = listOf("com.ubercab")),
         Slot("contacts", R.drawable.app_phone, "Contacts", 0xFF2FA35C.toInt(), letter = "C",

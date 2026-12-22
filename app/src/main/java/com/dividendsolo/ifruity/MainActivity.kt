@@ -201,6 +201,10 @@ class MainActivity : AppCompatActivity() {
             }
             return
         }
+        if (app.activityName.isEmpty()) {
+            Toast.makeText(this, "${app.label} isn't installed", Toast.LENGTH_SHORT).show()
+            return
+        }
         val intent = Intent(Intent.ACTION_MAIN)
             .addCategory(Intent.CATEGORY_LAUNCHER)
             .setClassName(app.packageName, app.activityName)
