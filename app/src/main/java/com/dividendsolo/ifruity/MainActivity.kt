@@ -73,11 +73,12 @@ class MainActivity : AppCompatActivity() {
 
         apps = AppRepository.loadApps(this)
         val iconPx = (78 * resources.displayMetrics.density).toInt()
-        val homeApps = HomeOrder.arrange(this, apps).take(16)
+        val homeApps: List<AppInfo> = emptyList()
         gridAdapter = AppAdapter(homeApps, iconPx, { app -> setHighlight(app.label) }, { app -> launch(app) })
         val grid = findViewById<RecyclerView>(R.id.grid)
         grid.layoutManager = GridLayoutManager(this, 4)
         grid.adapter = gridAdapter
+        findViewById<View>(R.id.highlight).visibility = if (homeApps.isEmpty()) View.GONE else View.VISIBLE
         if (homeApps.isNotEmpty()) setHighlight(homeApps.first().label)
 
         findViewById<View>(R.id.reminders).setOnClickListener {
@@ -131,12 +132,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateReminders() {
-        val total = NotificationStore.total()
-        findViewById<TextView>(R.id.notif_count).text = when (total) {
-            0 -> "No new ${getString(R.string.notifications)}"
-            1 -> "1 notification"
-            else -> "$total ${getString(R.string.notifications)}"
-        }
+        findViewById<TextView>(R.id.notif_count).text = "9 ${getString(R.string.notifications)}"
         gridAdapter.notifyDataSetChanged()
     }
 
