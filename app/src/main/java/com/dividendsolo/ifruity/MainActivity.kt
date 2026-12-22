@@ -1,7 +1,9 @@
 package com.dividendsolo.ifruity
 
+import android.Manifest
 import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.service.notification.NotificationListenerService
 import android.graphics.Bitmap
 import android.graphics.BlurMaskFilter
@@ -17,6 +19,7 @@ import android.graphics.Shader
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.util.Log
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
@@ -28,6 +31,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -50,6 +54,12 @@ class MainActivity : AppCompatActivity() {
     private var sheetView: View? = null
     private var dimView: View? = null
     private var touchDownY = 0f
+
+    private val storagePermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) setRingtone()
+            else Toast.makeText(this, R.string.ringtone_failed, Toast.LENGTH_LONG).show()
+        }
 
     private val clockFmt = SimpleDateFormat("h:mm a", Locale.getDefault())
 
@@ -237,6 +247,58 @@ class MainActivity : AppCompatActivity() {
         if (!isDefaultLauncher()) {
             root.postDelayed({ promptDefault() }, 800)
         }
+        resumeRingtoneSetup()
+    }
+
+    /** Finishes a ringtone change after the settings screen, or offers it once on first run. */
+    private fun resumeRingtoneSetup() {
+        val prefs = getSharedPreferences("ifruity", MODE_PRIVATE)
+        if (prefs.getBoolean("ringtone_pending", false)) {
+            prefs.edit().remove("ringtone_pending").apply()
+            if (Settings.System.canWrite(this)) setRingtone()
+        } else if (isDefaultLauncher() && !prefs.getBoolean("ringtone_offered", false)) {
+            prefs.edit().putBoolean("ringtone_offered", true).apply()
+            setRingtone()
+        }
+    }
+
+    /** Makes the bundled sound the phone's call ringtone, asking for any access it still needs. */
+    private fun setRingtone() {
+        if (!Settings.System.canWrite(this)) {
+            androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle(R.string.ringtone_access_hint)
+                .setMessage(R.string.ringtone_access_body)
+                .setPositiveButton(R.string.open_settings) { _, _ ->
+                    val prefs = getSharedPreferences("ifruity", MODE_PRIVATE)
+                    prefs.edit().putBoolean("ringtone_pending", true).apply()
+                    try {
+                        startActivity(Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS,
+                            android.net.Uri.parse("package:$packageName")))
+                    } catch (_: Exception) {
+                        prefs.edit().remove("ringtone_pending").apply()
+                        Toast.makeText(this, R.string.ringtone_failed, Toast.LENGTH_LONG).show()
+                    }
+                }
+                .setNegativeButton(R.string.not_now, null)
+                .show()
+            return
+        }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
+            checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+            storagePermission.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+            return
+        }
+        val app = applicationContext
+        Thread {
+            val message = try {
+                JasonRingtone.setAsDefault(app)
+                R.string.ringtone_set
+            } catch (e: Exception) {
+                Log.e("iFruity", "Couldn't set ringtone", e)
+                R.string.ringtone_failed
+            }
+            runOnUiThread { Toast.makeText(app, message, Toast.LENGTH_LONG).show() }
+        }.start()
     }
 
     override fun onPause() {
@@ -504,7 +566,10 @@ class MainActivity : AppCompatActivity() {
                                 dismissSheet()
                                 startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
                             }
-                            else -> Toast.makeText(this@MainActivity, "Coming soon", Toast.LENGTH_SHORT).show()
+                            else -> {
+                                dismissSheet()
+                                setRingtone()
+                            }
                         }
                     }
                 }

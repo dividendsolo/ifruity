@@ -1,6 +1,6 @@
 # iFruity
 
-An open-source Android launcher that gives your phone the look of the in-game phone from GTA VI: a circular app grid, a reminders card, a clock and weather header, and a glass-curve wallpaper. All art is original, drawn in that style — no Rockstar assets.
+An open-source Android launcher that gives your phone the look of the in-game phone from GTA VI: a circular app grid, a reminders card, a clock and weather header, and a glass-curve wallpaper. The icons and wallpapers are original art, drawn in that style.
 
 ## Features
 
@@ -17,11 +17,12 @@ An open-source Android launcher that gives your phone the look of the in-game ph
 - White selection ring and arrow-key / D-pad navigation: arrows move the highlight, Enter opens the app, Esc goes back
 - Full-screen: Android's status bar is hidden
 - Six original wallpapers (iFruit Teal, Palm Dusk, Neon Coast, Rose Bokeh, Livid Circles, Midnight Palm)
+- Bundled "Jason" call ringtone: offered on first run and under Settings → Ringtone (needs "Modify system settings" access)
 - Asks to become your default home app on first run
 
 ## Status
 
-Preview (0.4.1). Android 8.0+ (API 26).
+Preview (0.5.0). Android 8.0+ (API 26).
 
 ## Build
 

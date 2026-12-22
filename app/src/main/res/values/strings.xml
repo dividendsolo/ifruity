@@ -6,6 +6,10 @@
     <string name="settings">Settings</string>
     <string name="wallpaper_title">Wallpaper</string>
     <string name="ringtone_title">Ringtone</string>
+    <string name="ringtone_access_hint">Use the iFruity ringtone for calls?</string>
+    <string name="ringtone_access_body">To set your call ringtone, iFruity needs permission to change system settings.\n\nOn the next screen, turn on Allow modifying system settings, then come back here.</string>
+    <string name="ringtone_set">Call ringtone set to Jason</string>
+    <string name="ringtone_failed">Couldn\'t set the ringtone</string>
     <string name="choose_wallpaper">Choose wallpaper</string>
     <string name="set_as_default">Set iFruity as your home app</string>
     <string name="notification_access">Notification dots</string>
