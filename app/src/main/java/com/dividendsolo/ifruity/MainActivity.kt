@@ -136,7 +136,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun updateClock() {
         val now = Calendar.getInstance()
-        val text = clockFmt.format(now.time)
+        val text = clockFmt.format(now.time).replace("AM", "am").replace("PM", "pm")
         findViewById<TextView>(R.id.clock).text = text
         findViewById<TextView>(R.id.temp).text = (62 + (now.get(Calendar.HOUR_OF_DAY) % 9)).toString() + "°"
     }

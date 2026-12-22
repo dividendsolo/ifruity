@@ -27,8 +27,9 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:textColor="@color/text_primary"
-                android:textSize="18sp"
-                android:textStyle="bold"
+                android:textSize="21sp"
+                android:fontFamily="sans-serif-condensed-light"
+                android:letterSpacing="0.02"
                 android:includeFontPadding="false" />
 
             <ImageView
@@ -43,8 +44,9 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textColor="@color/text_primary"
-                android:textSize="18sp"
-                android:textStyle="bold" />
+                android:textSize="21sp"
+                android:fontFamily="sans-serif-condensed-light"
+                android:letterSpacing="0.02" />
         </LinearLayout>
 
         <LinearLayout
