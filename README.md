@@ -1,20 +1,27 @@
 # iFruity
 
-An open-source Android launcher that gives your phone the look of the in-game phone from GTA VI: a circular app grid, a big reminders card, translucent panels, a clock and temperature header, and themed bokeh-style wallpapers. All art is original, drawn in that style — no Rockstar assets.
+An open-source Android launcher that gives your phone the look of the in-game phone from GTA VI: a circular app grid, a reminders card, a clock and weather header, and a glass-curve wallpaper. All art is original, drawn in that style — no Rockstar assets.
 
 ## Features
 
-- Home-screen grid of your installed apps as coloured circular icons, with a highlight ring and a dark name pill at the bottom
-- Clock and sun/temperature header, over a teal iFruit-style bokeh wallpaper with light arcs
-- Translucent Reminders card with the live notification count (grant Notification dots access in Settings to turn it on)
-- Red notification dots on icons of apps with active notifications
-- App drawer (search button) and a Settings sheet (wallpaper, notification access)
-- Six original wallpapers (iFruit Teal, Palm Dusk, Neon Coast, Rose Bokeh, Livid Circles, Midnight Palm), switchable from Settings
+- Home screen laid out like the in-game phone: four rows of circular icons using original iFruit-style artwork and in-game app names
+  - Row 1: WhatUp, ScooterBros, RydeMe, Contacts
+  - Row 2: Camera, BuckMe, Fitness, Gallery
+  - Row 3: Snapmatic, News, Weather, ViceCityRealEstate
+  - Row 4: WAiNK, Settings
+- Each slot opens the real app on your phone when it is installed (default messaging app, dialer/contacts, camera, Gallery, Settings); slots without a matching app show the game icon and open its Play Store page
+- Reminders card with the game's multicolor flower icon (currently showing a fixed "9 notifications" like the reference)
+- Clock and sun/temperature header with a thin condensed font and soft dark outline, over the teal glass-disc wallpaper
+- Dark name pill at the bottom showing the selected app, centred between the icon grid and the bottom edge
+- White selection ring and arrow-key / D-pad navigation: arrows move the highlight, Enter opens the app, Esc goes back
+- Full-screen: Android's status bar is hidden
+- Tap the Reminders card to open the app drawer (all installed apps); long-press it for Settings (wallpaper cycling, notification access)
+- Six original wallpapers (iFruit Teal, Palm Dusk, Neon Coast, Rose Bokeh, Livid Circles, Midnight Palm)
 - Asks to become your default home app on first run
 
 ## Status
 
-Early preview (0.2.0). Android 8.0+ (API 26).
+Preview (0.3.0). Android 8.0+ (API 26).
 
 ## Build
 
