@@ -2,10 +2,12 @@ package com.dividendsolo.ifruity
 
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.BlurMaskFilter
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
@@ -180,6 +182,10 @@ class MainActivity : AppCompatActivity() {
         val hpx = 1440
         val bmp = Bitmap.createBitmap(wpx, hpx, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
+        if (w.name == "iFruit Teal") {
+            renderIFruitTeal(c, wpx, hpx)
+            return bmp
+        }
         val bg = Paint().apply {
             shader = LinearGradient(0f, 0f, 0f, hpx.toFloat(), w.top, w.bottom, Shader.TileMode.CLAMP)
             isAntiAlias = true
@@ -206,7 +212,7 @@ class MainActivity : AppCompatActivity() {
             p.shader = null
             p.style = Paint.Style.STROKE
             p.strokeWidth = 5f
-            p.color = Color.argb(60, 255, 255, 255)
+            p.color = Color.argb(85, 255, 255, 255)
             val oval = RectF(-wpx * 0.7f, hpx * 0.30f, wpx * 1.7f, hpx * 1.25f)
             c.drawArc(oval, 200f, 120f, false, p)
             p.color = Color.argb(35, 255, 255, 255)
@@ -216,6 +222,66 @@ class MainActivity : AppCompatActivity() {
             p.style = Paint.Style.FILL
         }
         return bmp
+    }
+
+    private fun renderIFruitTeal(c: Canvas, wpx: Int, hpx: Int) {
+        val colors = intArrayOf(
+            0xFF8B8FB8.toInt(), 0xFF5A7E9C.toInt(), 0xFF2E8E95.toInt(),
+            0xFF2A7387.toInt(), 0xFF1E4E5A.toInt(), 0xFF15323C.toInt()
+        )
+        val positions = floatArrayOf(0f, 0.18f, 0.40f, 0.62f, 0.82f, 1f)
+        val bg = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = LinearGradient(0f, 0f, 0f, hpx.toFloat(), colors, positions, Shader.TileMode.CLAMP)
+        }
+        c.drawRect(0f, 0f, wpx.toFloat(), hpx.toFloat(), bg)
+
+        fun blob(fx: Float, fy: Float, fr: Float, col: Int, alpha: Int) {
+            val p = Paint(Paint.ANTI_ALIAS_FLAG)
+            p.shader = RadialGradient(wpx * fx, hpx * fy, wpx * fr,
+                Color.argb(alpha, Color.red(col), Color.green(col), Color.blue(col)),
+                Color.TRANSPARENT, Shader.TileMode.CLAMP)
+            c.drawCircle(wpx * fx, hpx * fy, wpx * fr, p)
+        }
+        blob(0.82f, 0.06f, 0.55f, 0xFFC9B8E8.toInt(), 130)
+        blob(0.12f, 0.10f, 0.45f, 0xFF8FB6E0.toInt(), 90)
+        blob(0.08f, 0.52f, 0.50f, 0xFF4FD6C8.toInt(), 110)
+        blob(0.50f, 0.66f, 0.55f, 0xFF39B8A0.toInt(), 80)
+        blob(0.92f, 0.44f, 0.50f, 0xFF2F7FB8.toInt(), 90)
+        blob(0.50f, 1.02f, 0.70f, 0xFF0E2C36.toInt(), 170)
+
+        val ribbon = Path().apply {
+            moveTo(-0.05f * wpx, 0.93f * hpx)
+            cubicTo(0.30f * wpx, 0.90f * hpx, 0.55f * wpx, 0.74f * hpx, 1.05f * wpx, 0.59f * hpx)
+        }
+        val halo = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = 0.07f * wpx
+            color = Color.argb(85, 255, 255, 255)
+            maskFilter = BlurMaskFilter(0.035f * wpx, BlurMaskFilter.Blur.NORMAL)
+            strokeCap = Paint.Cap.ROUND
+        }
+        c.drawPath(ribbon, halo)
+        val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = 0.022f * wpx
+            color = Color.argb(235, 252, 255, 255)
+            maskFilter = BlurMaskFilter(0.009f * wpx, BlurMaskFilter.Blur.NORMAL)
+            strokeCap = Paint.Cap.ROUND
+        }
+        c.drawPath(ribbon, line)
+
+        val inner = Path().apply {
+            moveTo(-0.05f * wpx, 0.84f * hpx)
+            cubicTo(0.30f * wpx, 0.82f * hpx, 0.60f * wpx, 0.66f * hpx, 1.05f * wpx, 0.50f * hpx)
+        }
+        val line2 = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = 0.012f * wpx
+            color = Color.argb(90, 255, 255, 255)
+            maskFilter = BlurMaskFilter(0.012f * wpx, BlurMaskFilter.Blur.NORMAL)
+            strokeCap = Paint.Cap.ROUND
+        }
+        c.drawPath(inner, line2)
     }
 
     private fun showSheet(list: List<AppInfo>, title: String) {
