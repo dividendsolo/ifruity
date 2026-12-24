@@ -79,6 +79,8 @@ class WeatherSource(context: Context, private val onChange: () -> Unit) {
             }
             LocationManagerCompat.getCurrentLocation(manager, provider, cancel, app.mainExecutorCompat()) { answer(it) }
             main.postDelayed({ if (!answered) { cancel.cancel(); answer(null) } }, LOCATION_WAIT_MS)
+        } catch (_: SecurityException) {
+            found(null)
         } catch (e: Exception) {
             Log.w("iFruity", "No location for the weather: ${e.javaClass.simpleName}")
             found(null)
