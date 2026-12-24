@@ -20,6 +20,11 @@
     <string name="install_from_store">Install or open the Play Store</string>
     <string name="notification_access_hint">Turn on notification access for iFruity</string>
     <string name="notification_access_body">To show the dots on icons and the count on the Reminders card, iFruity needs to see your notifications.\n\nTurn on iFruity under Settings → Notifications → Device &amp; app notifications (or Settings → Apps → Special app access → Notification access).</string>
+    <string name="weather_label">Temperature. Opens your weather app.</string>
+    <string name="weather_access_hint">Show the real temperature here?</string>
+    <string name="weather_access_body">iFruity needs your approximate location to look up the weather.\n\nIt sends only your rough area (within about 11 km) to Open-Meteo.com, a free weather service, and does not save your location.</string>
+    <string name="weather_allow">Continue</string>
+    <string name="weather_denied">To show the temperature, allow Location for iFruity in Settings → Apps.</string>
     <string name="open_settings">Open settings</string>
     <string name="not_now">Not now</string>
     <string name="open_accessibility">Accessibility</string>

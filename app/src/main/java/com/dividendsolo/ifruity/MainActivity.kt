@@ -33,6 +33,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.text.util.LocalePreferences
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -61,11 +62,21 @@ class MainActivity : AppCompatActivity() {
             else Toast.makeText(this, R.string.ringtone_failed, Toast.LENGTH_LONG).show()
         }
 
+    private val weather by lazy { WeatherSource(this) { updateTemperature() } }
+
+    private val weatherPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) weather.retryNow()
+            else if (!shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_COARSE_LOCATION))
+                Toast.makeText(this, R.string.weather_denied, Toast.LENGTH_LONG).show()
+        }
+
     private val clockFmt = SimpleDateFormat("h:mm a", Locale.getDefault())
 
     private val ticker = object : Runnable {
         override fun run() {
             updateClock()
+            weather.refreshIfOld()
             findViewById<View>(R.id.root).postDelayed(this, 15_000)
         }
     }
@@ -100,6 +111,8 @@ class MainActivity : AppCompatActivity() {
             showSheet(emptyList(), getString(R.string.settings))
             true
         }
+
+        findViewById<View>(R.id.weather).setOnClickListener { openWeather() }
 
         NotificationStore.onChange = { updateReminders() }
         updateReminders()
@@ -329,7 +342,30 @@ class MainActivity : AppCompatActivity() {
         val now = Calendar.getInstance()
         val text = clockFmt.format(now.time).replace("AM", "am").replace("PM", "pm")
         findViewById<TextView>(R.id.clock).text = text
-        findViewById<TextView>(R.id.temp).text = (62 + (now.get(Calendar.HOUR_OF_DAY) % 9)).toString() + "°"
+        updateTemperature()
+    }
+
+    private fun updateTemperature() {
+        val fahrenheit = LocalePreferences.getTemperatureUnit() == LocalePreferences.TemperatureUnit.FAHRENHEIT
+        findViewById<TextView>(R.id.temp).text =
+            Weather.text(weather.reading(), System.currentTimeMillis(), fahrenheit)
+    }
+
+    /** Opens the Weather slot's app, or first asks for the location the temperature needs. */
+    private fun openWeather() {
+        if (weather.isAllowed()) {
+            weather.refreshIfOld()
+            homeApps.firstOrNull { it.slotId == "weather" }?.let { launch(it) }
+            return
+        }
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(R.string.weather_access_hint)
+            .setMessage(R.string.weather_access_body)
+            .setPositiveButton(R.string.weather_allow) { _, _ ->
+                weatherPermission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+            }
+            .setNegativeButton(R.string.not_now, null)
+            .show()
     }
 
     private fun isDefaultLauncher(): Boolean {
